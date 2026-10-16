@@ -69,7 +69,8 @@ Section numbers refer to `docs/reports/isaac_stack_integration_plan.md` unless n
   `now - min(t) >= W` over samples filtered to `now - t <= W`, which only holds at exact float
   equality (measured on `expsmall2`: support flat for >1,000 sim-s, `done=False` throughout).
   `nvblox_explorer_latchfix.py` changes only that comparison (`* 0.99`); the sim uses it
-  (`EXPLORER_PY=...latchfix.py`). `real_robot/stack/run_explorer_real.sh` still runs the original.
+  (`EXPLORER_PY=...latchfix.py`), and `real_robot/stack/run_explorer_real.sh` runs it by default
+  (`EXPLORER_PY=/root/nvblox_explorer.py` restores the original). It has never run on hardware.
 * **`nav2x_explore_isaac.sh`'s stale-explorer guard does not match the latchfix filename**:
   run the census in `SIM.md` §3.5 before starting an explorer.
 * The `SpawnMarker` sphere in the worlds is a rendered prim without a collider; nvblox maps it as

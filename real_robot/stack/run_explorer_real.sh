@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # nvblox_explorer (visitmark3) — REAL Spot wrapper (Stage C only).
-# Env/arg-only retarget of /root/nvblox_explorer.py — NO code edit, WGF gates untouched.
+# Env/arg-only retarget of the explorer — NO code edit, WGF gates untouched.
+# Runs the latch-fixed /root/nvblox_explorer_latchfix.py by default (same as the sim);
+# EXPLORER_PY=/root/nvblox_explorer.py restores the old one.
 #
 # REAL DELTAS vs sim ep_launch32 invocation:
 #   - use_sim_time:=false        (sim: true)
@@ -26,11 +28,12 @@ STRATEGY=${STRATEGY:-count_gain}
 WORLD_FRAME=${WORLD_FRAME:-map}
 BASE_FRAME=${BASE_FRAME:-spot/body}
 ROBOT_SNAP_MAX=${ROBOT_SNAP_MAX:-4.0}
+EXPLORER_PY=${EXPLORER_PY:-/root/nvblox_explorer_latchfix.py}
 mkdir -p "$LOG_DIR"
 PIDFILE="$LOG_DIR/${PREFIX}_explorer_pids.txt"
 : > "$PIDFILE"
 
-python3 /root/nvblox_explorer.py --ros-args \
+python3 "$EXPLORER_PY" --ros-args \
   -p use_sim_time:=false \
   -p strategy:="$STRATEGY" \
   -p world_frame:="$WORLD_FRAME" \

@@ -154,9 +154,11 @@ docker exec -e PREFIX=nav2rN spot_container bash /root/run_explorer_real.sh \
 # goal ledger (needs the explorer log): python3 /root/nav2r_ledger.py --mode live
 ```
 
-The real wrapper runs the protected original `nvblox_explorer.py`, not the latchfix variant the
-sim uses, so on hardware the endgame `EXPLORATION COMPLETE` latch can never fire (see
-`KNOWN_ISSUES.md`). The sim's `nav2x_explore_gate.py` is not wired into the real chain either.
+The real wrapper runs `nvblox_explorer_latchfix.py` by default, the same variant the sim uses,
+so the endgame `EXPLORATION COMPLETE` latch can fire (the explorer log shows `LATCHFIX VARIANT`).
+`EXPLORER_PY=/root/nvblox_explorer.py` restores the protected original, whose latch can never
+fire (see `KNOWN_ISSUES.md`). The latchfix variant has never run on hardware. The sim's
+`nav2x_explore_gate.py` is not wired into the real chain either.
 
 ### 6. Stop
 

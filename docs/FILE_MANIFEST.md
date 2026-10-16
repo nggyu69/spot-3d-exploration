@@ -25,6 +25,7 @@ Verify a checkout: `md5sum -c` against the table, or inside the stack container
 | `real_robot/ros_ws/src/spot_navigation/scripts/graphnav_map_publisher.py` | credential redaction: `hostname`/`username` parameter defaults (robot IP, username) -> env vars. |
 | `real_robot/coreio/README.md`, `real_robot/coreio/Dockerfile`, `real_robot/coreio/coreio_velodyne_forward.py`, `real_robot/host/laptop_velodyne_recv.py` | robot IP and laptop IP in comments/usage text/one printed hint -> `$SPOT_IP` / `<LAPTOP_IP>`; README build steps point at repo paths. No logic change. |
 | `real_robot/spot_ros2/spot_ros_config.yaml` | the deployed driver config with the `username` / `password` / `hostname` lines removed (spot_ros2 reads them from the environment). |
+| `real_robot/stack/run_explorer_real.sh` | runs `EXPLORER_PY` (default `/root/nvblox_explorer_latchfix.py`, the variant the sim uses) instead of the hard-coded `/root/nvblox_explorer.py`; `EXPLORER_PY=/root/nvblox_explorer.py` restores the deployed behaviour. Parameters unchanged. |
 | `stack/tests/test_floor_band.py` | default source path: author's host path -> `/root/nvblox_live_v2.py`. |
 | `stack/tests/test_nav2x_stall_escape.py` | imports the module from its own directory instead of the author's host path. |
 | `tools/analyze_ab.py`, `tools/compare_runs.py`, `tools/crest_map_defect.py` | episode archive root: author's host path -> `$EPISODE_ARCHIVE` (default `./episodes`). |
@@ -114,7 +115,7 @@ New files written for the repo: `stack/tests/run_tests.sh`, `real_robot/spot_ros
 | `real_robot/stack/nav2r_ledger.py` | 24,583 | `4efb7a5118054b6ac6aee34c7d74feb4` | spot_container:/root/ | identical |
 | `real_robot/stack/nav2r_mppi.yaml` | 7,850 | `cc837c231d596b35fa854d05a53cb960` | spot_container:/root/ | identical |
 | `real_robot/stack/real_stop.sh` | 1,414 | `cf822ab6ab31e87dddd1fe86f1028d52` | spot_container:/root/ | identical |
-| `real_robot/stack/run_explorer_real.sh` | 1,686 | `44bcbfee19bfb061f6ed015b608ae81b` | spot_container:/root/ | identical |
+| `real_robot/stack/run_explorer_real.sh` | 1,874 | `6e4ac6601e4411cfe531c75658f1cb9a` | spot_container:/root/ | CHANGED for repo (deployed 44bcbfee) |
 | `real_robot/stack/run_map_real.sh` | 5,588 | `9c934e9af6804b9301a0eb6ac1f0157f` | spot_container:/root/ | identical |
 | `real_robot/stack/run_nav2_real.sh` | 9,063 | `d130a60d110dd0789daa82f4b3cddb0e` | spot_container:/root/ | identical |
 | `real_robot/stack/spot_nvblox_mapping.launch.py` | 34,055 | `0dbd4694b1a376239eda225ad5818d21` | spot_container:/root/ | CHANGED for repo (deployed 2b22fff4) |

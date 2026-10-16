@@ -100,7 +100,8 @@ before starting, because duplicate publishers were the dominant failure on hardw
 The stack scripts hard-code `/root/<file>` paths. The repo keeps the files byte-identical to what
 ran and groups them in subfolders; the image build flattens `stack/*/`, `real_robot/stack/` and
 `tools/` into `/root/`. `docs/FILE_MANIFEST.md` lists the md5 of every file and which ones were
-changed for the repo (path portability and credential removal only).
+changed for the repo (path portability, credential removal, and the real explorer wrapper's
+default switched to the latchfix variant).
 
 ## Protected files
 
@@ -113,7 +114,7 @@ made in a variant or wrapper instead (`docs/reports/isaac_stack_integration_plan
 | `stack/mapper/nvblox_live.py` | `f1e072896b0d151586c2d3540ed96c7b` | real mapping (default variant); v2 is a superset |
 | `stack/mapper/run_nvblox_live_robot.sh` | `b5650685439c31086598da0c5080f7cb` | real mapping (default variant) |
 | `stack/nav/nav_safety.py` | `84d3b2041f059f8950cf625be7aef6d7` | sim + real nav chain |
-| `stack/explorer/nvblox_explorer.py` | `d0fa3efd28940a37ae8344a7e0cdfcd2` | real explorer; sim uses the latchfix variant |
+| `stack/explorer/nvblox_explorer.py` | `d0fa3efd28940a37ae8344a7e0cdfcd2` | AST-suite baseline; the sim runs and the real wrapper use the latchfix variant |
 | `stack/config/nav_nvblox.rviz` | `6aeba25892cc05b5e4938c1990787c8e` | real mapping launch RViz |
 | `real_robot/legacy_cmu/cmu_nav_bridge.py` | `af5597619928932b711ffa1b53180a29` | CMU rollback chain only |
 | `real_robot/legacy_cmu/run_cmu_nav_real.sh` | `5ca0d0a658594cd7f1d9f5ff1d55183f` | CMU rollback chain only |
