@@ -90,7 +90,8 @@ tunnel + laptop receiver, `spot_ros2` driver, `run_map_real.sh` (RTAB-Map + nvbl
 
 ```bash
 bash stack/tests/run_tests.sh     # 8 offline suites (mapper band/seal/crest logic, explorer AST
-                                  # invariants, latchfix, stall escape, explore gate); no ROS needed
+                                  # invariants, latchfix, stall escape, explore gate); no ROS needed,
+                                  # python with numpy + scipy + torch (PYTHON= to choose one)
 ```
 
 ## Must-know rules

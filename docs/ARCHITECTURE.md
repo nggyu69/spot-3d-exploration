@@ -86,7 +86,7 @@ before starting, because duplicate publishers were the dominant failure on hardw
 | `stack/nav/` | stack container `/root/` | sim nav chain launcher/stop, MPPI yaml, every nav node |
 | `stack/explorer/` | stack container `/root/` | explorer (protected original + latchfix variant), gate, validator, metrics |
 | `stack/config/` | stack container `/root/` | FastDDS profiles, RViz configs |
-| `stack/tests/` | anywhere with python3+numpy+scipy | offline unit + AST suites, `run_tests.sh` |
+| `stack/tests/` | any python with numpy + scipy + torch | offline unit + AST suites, `run_tests.sh` |
 | `real_robot/stack/` | stack container `/root/` | real-robot mapping/nav/explorer launchers and nodes |
 | `real_robot/ros_ws/src/` | stack container `/root/spot_ws/src/` | our ROS packages `spot_navigation`, `spot_mapping` |
 | `real_robot/spot_ros2/` | stack container | local patch + redacted driver config for upstream `spot_ros2` |

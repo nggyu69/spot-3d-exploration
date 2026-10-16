@@ -201,7 +201,9 @@ been re-run under 6.1. Without `pxr`, `python3 <generator>.py --report` (dune wo
 ## 8. Tests and analysis tools
 
 ```bash
-bash stack/tests/run_tests.sh        # 8 offline suites, ~6 s, needs python3 + numpy + scipy (no ROS)
+bash stack/tests/run_tests.sh        # 8 offline suites, ~6 s, no ROS; python with numpy + scipy + torch
+# inside the stack image (only the nvblox venv has torch):
+docker compose -f docker/compose.yaml exec -e PYTHON=/root/nvblox_venv/bin/python stack bash /root/run_tests.sh
 ```
 
 `tools/` holds the episode analysis scripts (`crest_probe*.py` score `/map` + support surface

@@ -5,10 +5,12 @@
 # script recreates that layout in a temp dir, so it works both from a repo checkout and inside
 # the stack container:
 #
-#   bash stack/tests/run_tests.sh              # from a repo checkout (needs python3 + numpy + scipy)
-#   bash /root/run_tests.sh                    # inside the stack image (files already flat in /root)
+#   bash stack/tests/run_tests.sh                                  # repo checkout
+#   PYTHON=/root/nvblox_venv/bin/python bash /root/run_tests.sh    # inside the stack image
 #
-# No ROS needed: the node tests stub rclpy. Exit status is non-zero if any suite fails.
+# Needs a python with numpy, scipy and torch (test_floor_band's numpy-vs-torch parity check
+# fails without torch; in the image only the nvblox venv has it). No ROS needed: the node tests
+# stub rclpy. Exit status is non-zero if any suite fails.
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY="${PYTHON:-python3}"

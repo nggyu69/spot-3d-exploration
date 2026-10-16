@@ -152,7 +152,7 @@ New files written for the repo: `stack/tests/run_tests.sh`, `real_robot/spot_ros
 | `stack/tests/nvblox_explorer.py.with-visitmark` | 72,570 | `d8b68eae29ba7330b8129a979a388fe5` | spot_container:/root/ | identical |
 | `stack/tests/nvblox_explorer.py.with-visitmark2` | 78,077 | `9d60c5fdc905c1f4b96f94a2e7ae32b5` | spot_container:/root/ | identical |
 | `stack/tests/nvblox_explorer.py.with-visitmark3` | 78,081 | `d5d44204d9e89d27503d831f3f05f4db` | spot_container:/root/ | identical |
-| `stack/tests/run_tests.sh` | 1,711 | `61d67b1ed108cb97fce277199dd1489e` | new in repo | new |
+| `stack/tests/run_tests.sh` | 1,840 | `57f8d42832dbc3fce33f67bc76fd03bc` | new in repo | new |
 | `stack/tests/test_cmspeckfix.py` | 2,795 | `04e5fe7bdd053fe1b89e00c738677ed1` | spot_container:/root/ | identical |
 | `stack/tests/test_endgame_latchfix.py` | 8,060 | `1f1f742a8d2da5c0c2b78fea0f2ecadd` | spot_container:/root/ | identical |
 | `stack/tests/test_floor_band.py` | 31,293 | `58297e4c1a01310f81d53bf9af8571e7` | spot_container:/root/ | CHANGED for repo (deployed 6c3cc46e) |
