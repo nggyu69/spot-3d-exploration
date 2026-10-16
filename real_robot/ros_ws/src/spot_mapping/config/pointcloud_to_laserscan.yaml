@@ -1,0 +1,17 @@
+pointcloud_to_laserscan_node:
+  ros__parameters:
+    target_frame: "spot/body"
+    transform_tolerance: 0.05
+    # Height window (relative to body frame origin, ~0.5m above ground).
+    # -0.3 → captures obstacles ~0.2m from ground (chair legs, curbs)
+    #  0.7 → captures features up to ~1.2m from ground (walls, shelves)
+    min_height: -0.3
+    max_height: 0.7
+    angle_min: -3.14159265
+    angle_max: 3.14159265
+    angle_increment: 0.00872665  # ~720 rays over 360°
+    scan_time: 0.1
+    range_min: 0.3
+    range_max: 20.0
+    use_inf: true
+    inf_epsilon: 1.0

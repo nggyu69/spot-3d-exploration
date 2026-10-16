@@ -1,0 +1,112 @@
+# Point-LIO config for Spot: raw VLP-16 bypass (/velodyne_points, ~10 Hz, 29k pts)
+# + EXTERNAL BNO055 IMU on /bno055/imu (100 Hz, 6-axis, m/s² + rad/s).
+#
+# Port: dfloreaa/point_lio_ros2 (pkg `point_lio`, exe `pointlio_mapping`). Adapted from
+# the stock config/velody16.yaml. Point-LIO's model differs from FAST-LIO: per-point
+# state update + IMU-as-OUTPUT (use_imu_as_input:false) — tolerates a noisy/saturating
+# consumer IMU better than FAST-LIO's ESKF. See handoff/spot/pointlio_brief.md.
+#
+# PLATFORM-SPECIFIC CHANGES vs stock velody16.yaml (do NOT revert without re-checking):
+#  - timestamp_unit: 0  (our raw-bypass velodyne 'time' field = float32 RELATIVE SECONDS,
+#                        same as the FAST-LIO config used. Stock velody16 ships 2/µs — WRONG
+#                        for us; would scale per-point time by 1e6 and wreck deskew.)
+#  - scan_line: 16      (VLP-16, stock ships 32)
+#  - blind: 0.9         (cull Spot's own body/legs; stock 2.0)
+#  - imu_topic: /bno055/imu  (external BNO055; stock /imu/data)
+#  - acc_norm: 9.81     (BNO055 emits m/s², |a|≈9.8 at rest — keep 9.81)
+#  - time_lag_imu_to_lidar: 0.035  (MEASURED 2026-06-27, see below)
+#  - acc/gyro covariances raised (BNO055 noisy + Spot gait footfall accel)
+#
+# time_lag_imu_to_lidar — MEASURED on bag spin_imu (time_offset_probe.py): IMU stamps lag
+# the lidar/leg-odom clock by +35 ms (gyro_z vs leg yaw-rate cross-corr = 0.997 at +35 ms).
+# Point-LIO subtracts this value from each IMU stamp to move it onto the LiDAR timeline
+# (laserMapping.cpp:342), so the positive measured lag maps directly to +0.035 here.
+# Gyro_z sign vs leg yaw-rate = +1 (re-verified, corr +0.997 vs −0.84 flipped).
+/**:
+    ros__parameters:
+        # ---- top-level algorithm switches (stock puts these in the launch overlay) ----
+        use_imu_as_input: false        # false = Point-LIO filter model (IMU as OUTPUT/observation).
+                                       # THE property the brief wants: survives a noisy/saturating BNO055.
+        prop_at_freq_of_imu: true
+        check_satu: true               # flag saturated IMU samples (works with satu_acc/satu_gyro)
+        init_map_size: 10
+        point_filter_num: 4            # 1-of-N point decimation (stock velody16 = 4)
+        space_down_sample: true
+        filter_size_surf: 0.5
+        filter_size_map: 0.5
+        cube_side_length: 1000.0
+        runtime_pos_log_enable: false
+        odom_header_frame_id: "camera_init"   # /aft_mapped_to_init pose = T(camera_init -> IMU body)
+        odom_child_frame_id: "aft_mapped"
+
+        common:
+            lid_topic: "/velodyne_points"
+            imu_topic: "/bno055/imu"
+            con_frame: false
+            con_frame_num: 1
+            cut_frame: false
+            cut_frame_time_interval: 0.1
+            # +35 ms MEASURED (spin_imu). Subtracted from IMU stamp -> LiDAR timeline.
+            # If a yaw ghost or smear remains, re-measure per bag (time_offset_probe.py) and
+            # try the opposite sign — Point-LIO is timing-sensitive and this is the #1 lever.
+            time_lag_imu_to_lidar: 0.035
+
+        preprocess:
+            lidar_type: 2               # 2 = Velodyne
+            scan_line: 16               # VLP-16
+            timestamp_unit: 0           # 0 = SECONDS (our raw-bypass 'time' field) — VERIFIED for this rig
+            blind: 0.9                  # cull Spot's body (<0.9 m)
+
+        mapping:
+            imu_en: true
+            start_in_aggressive_motion: false
+            extrinsic_est_en: false     # BNO055 is taped near-flat/forward on the velodyne => near-identity
+                                        # extrinsic; online est flew away on FAST-LIO with this IMU, so start
+                                        # OFF. gravity_align (below) handles the rest tilt, not extrinsic_R.
+                                        # If the map ends up rotated/offset, try true (Point-LIO is more robust
+                                        # to online est than FAST-LIO's ESKF).
+            imu_time_inte: 0.01         # 1/100 Hz
+            satu_acc: 30.0              # BNO055 AMG accel range ±4g (~39 m/s²); flag beyond ~30 as saturated
+            satu_gyro: 35.0            # BNO055 AMG gyro range ±2000 dps (~34.9 rad/s)
+            acc_norm: 9.81              # BNO055 accel in m/s²
+            lidar_meas_cov: 0.01
+            # --- IMU-as-output covariances (use_imu_as_input:false path) ---
+            # Distrust the noisy BNO055 accel so Point-LIO leans on the LiDAR for translation
+            # and uses the (clean, corr=0.997) gyro for rotation. Mirrors the FAST-LIO tuning
+            # rationale (acc_cov 0.5, b_acc_cov 1e-3). Raised from stock 500/1000.
+            acc_cov_output: 700.0
+            gyr_cov_output: 1000.0
+            b_acc_cov: 0.001
+            b_gyr_cov: 0.0001
+            imu_meas_acc_cov: 0.1
+            imu_meas_omg_cov: 0.1
+            gyr_cov_input: 0.01         # unused (use_imu_as_input:false) — kept for completeness
+            acc_cov_input: 0.1          # unused
+            plane_thr: 0.1
+            match_s: 81.0
+            fov_degree: 360.0           # VLP-16 full 360 (stock velody16 ships 180)
+            det_range: 100.0
+            gravity_align: true         # align world z with gravity from initial IMU — REPLACES the
+                                        # fastlio_to_tf level_from_imu step (so the bridge must NOT
+                                        # also level, or the map double-tilts). Keep robot still ~ first
+                                        # second so gravity init is clean.
+            gravity: [0.0, 0.0, -9.810]
+            gravity_init: [0.0, 0.0, -9.810]
+            # extrinsic = LiDAR pose in IMU frame (p_imu = R*p_lidar + T, laserMapping.cpp:129).
+            # BNO055 taped ON the velodyne, roughly axis-aligned -> near-identity R, ~0 T.
+            extrinsic_T: [0.0, 0.0, 0.0]
+            extrinsic_R: [1.0, 0.0, 0.0,
+                          0.0, 1.0, 0.0,
+                          0.0, 0.0, 1.0]
+
+        odometry:
+            publish_odometry_without_downsample: false
+
+        publish:
+            path_en: true
+            scan_publish_en: true       # /cloud_registered (camera_init) for A/B in RViz
+            scan_bodyframe_pub_en: false
+
+        pcd_save:
+            pcd_save_en: false
+            interval: -1

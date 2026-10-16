@@ -1,0 +1,96 @@
+# FAST-LIO2 config for Spot: raw VLP-16 bypass (/velodyne_points, ~11 Hz, 29k pts)
+# + EXTERNAL BNO055 IMU on /bno055/imu (100 Hz, 6-axis, m/s² + rad/s).
+#
+# The BD body IMU is joint-control-license-blocked, so we read an external BNO055
+# (Arduino-Nano bridge) off the CORE I/O and republish it as /bno055/imu via
+# bno055_imu_node.py.  In the LIVE setup that node runs ON THE LAPTOP (fed by
+# coreio_bno055_forward.py over the ssh tunnel), so the IMU and the live velodyne
+# bridge share the laptop clock.  See handoff/spot/bno055/HANDOFF.md.
+#
+# VERIFY BEFORE FIRST RUN (Phase 0) — these GATE whether the IMU helps or hurts:
+#  - EXTRINSIC (extrinsic_R/T below): the #1 gate. BNO055 is now mounted ON the
+#    Velodyne, so this is the small BNO055->velodyne transform, NOT BD's old
+#    body->velodyne. extrinsic_R MUST encode the real BNO055-chip-axes vs velodyne
+#    rotation (REP-103) — online est will NOT recover a 90° axis error. Measure it.
+#  - timestamp_unit: echo one /velodyne_points 'time' field —
+#      values ≤ ~0.1  -> seconds        -> timestamp_unit: 0
+#      values ≤ ~1e5  -> microseconds   -> timestamp_unit: 2
+#  - time_offset_lidar_to_imu: measure the lidar-vs-IMU stamp offset. Both are on
+#    the laptop clock now, but the IMU carries the forwarder->tunnel->node min
+#    latency. Echo a /velodyne_points stamp vs a /bno055/imu stamp; if a constant
+#    residual remains, set it here (and/or flip time_sync_en true).
+/**:
+  ros__parameters:
+    feature_extract_enable: false
+    point_filter_num: 4
+    max_iteration: 3
+    filter_size_surf: 0.5
+    filter_size_map: 0.5
+    cube_side_length: 1000.0
+    runtime_pos_log_enable: false
+    map_file_path: "/tmp/fastlio_spot_map.pcd"
+
+    common:
+      lid_topic: "/velodyne_points"
+      imu_topic: "/bno055/imu"          # external BNO055 (bno055_imu_node.py)
+      time_sync_en: false               # 2026-06-27: reverted. Turned ON briefly but the /bno055/imu
+                                        # topic was ~190 Hz = TWO publishers (stale node) feeding a
+                                        # doubled/out-of-order stream; online time-sync diverges on that.
+                                        # Fix the duplicate node first (one ~100 Hz publisher), then
+                                        # re-test; only re-enable if a yaw ghost remains on a clean stream.
+      time_offset_lidar_to_imu: 0.0     # set a measured constant offset here if a residual ghost remains
+
+    preprocess:
+      lidar_type: 2                  # 2 = Velodyne
+      scan_line: 16                  # VLP-16
+      scan_rate: 10                  # nominal; actual ~11 Hz is fine
+      timestamp_unit: 0              # 0=sec (stock velodyne_pointcloud 'time' field) — VERIFY
+      blind: 0.9                     # cull Spot's own body/legs (<~0.8 m of the sensor)
+
+    mapping:
+      # BNO055 is a consumer MEMS IMU — noisier + less-stable bias than a tactical
+      # unit. Defaults below are a START; do an Allan-variance run (imu_utils /
+      # kalibr_allan) on a static 1-2 h /bno055/imu log to set these properly.
+      # 2026-06-27: acc_cov raised 0.1->0.5 + b_acc_cov 1e-4->1e-3. Spot's gait throws
+      # noisy ±3g footfalls (bag: |accel| p99=15, max=39); distrust the accel so FAST-LIO
+      # leans on the LIDAR for translation and uses the IMU mainly for the (clean) gyro.
+      acc_cov: 0.5
+      gyr_cov: 0.1
+      b_acc_cov: 0.001
+      b_gyr_cov: 0.0001
+      fov_degree: 360.0
+      det_range: 100.0
+      # T_imu_lidar = lidar pose in the IMU frame. The BNO055 is mounted ON the
+      # Velodyne, so this is a SMALL transform (≠ BD's old body->velodyne).
+      # PLACEHOLDER below assumes the mount is axis-aligned (R = identity) with a
+      # negligible origin offset (T = 0) and lets FAST-LIO refine online.
+      # !!! MUST VERIFY: set extrinsic_R to the true BNO055-chip-axes -> velodyne
+      #     rotation from the physical mount (REP-103). Online est can refine a
+      #     small offset but NOT a wrong 90° axis assignment. Freeze
+      #     extrinsic_est_en:false once a clean driving run is confirmed.
+      # 2026-06-26: was `true`; FAST-LIO DIVERGED ("robot flew away after a few
+      # seconds") — the signature of online extrinsic estimation going unstable
+      # with a noisy consumer BNO055 on a tape mount. Turned OFF: use the fixed
+      # identity tape approximation instead of letting it estimate 6 extra states.
+      # Re-enable ONLY after a stable run + a rigid clamp + good physical alignment.
+      extrinsic_est_en: false
+      extrinsic_T: [0.0, 0.0, 0.0]
+      # 2026-06-27: board REMOUNTED component-side up + flat; rest accel [0.52,-1.21,9.93]
+      # (|a|=10.0, BNO055 accel scale a few % high). Residual tilt only ~7.5deg off vertical.
+      # 3rd column = the measured up unit vector [0.0519,-0.1208,0.9913] → levels that 7.5deg.
+      # Small/robust correction (NOT the earlier 165deg inverted one). Yaw (in-plane) is not
+      # observable from gravity; if the map ends up rotated about vertical, flip
+      # extrinsic_est_en:true to refine it (now safe — rigid flat mount, near-identity start).
+      extrinsic_R: [0.998652, 0.000001, 0.051912,
+                    0.006279, 0.992659, -0.120795,
+                    -0.051535, 0.120958, 0.991319]
+
+    publish:
+      path_en: true
+      scan_publish_en: true          # /cloud_registered (in camera_init) for A/B
+      dense_publish_en: true
+      scan_bodyframe_pub_en: true
+
+    pcd_save:
+      pcd_save_en: false             # flip on to export the final map as PCD
+      interval: -1

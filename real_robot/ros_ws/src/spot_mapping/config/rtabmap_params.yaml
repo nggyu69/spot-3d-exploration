@@ -1,0 +1,75 @@
+/**:
+  ros__parameters:
+    # ── Subscriptions ──
+    # Only scan_cloud needed — no 2D scan, no cameras.
+    # Odometry comes from TF (odom_frame_id), not a topic.
+    subscribe_depth: false
+    subscribe_rgb: false
+    subscribe_stereo: false
+    subscribe_scan: false
+    subscribe_scan_cloud: true
+    subscribe_user_data: false
+    subscribe_odom_info: false
+
+    # ── Frames ──
+    frame_id: "spot/body"
+    map_frame_id: "map"
+    # Read odometry from TF (spot/odom → spot/body) instead of a topic.
+    # This avoids multi-topic synchronization entirely.
+    odom_frame_id: "spot/odom"
+    publish_tf: true
+    wait_for_transform: 0.5
+    database_path: "~/.ros/rtabmap.db"
+
+    # ── Synchronization ──
+    approx_sync: false
+    topic_queue_size: 100
+    sync_queue_size: 100
+    qos_scan: 2
+    qos_odom: 2
+
+    # Compute normals for ICP point-to-plane (k nearest neighbors)
+    scan_normal_k: 20
+
+    # ── Registration: ICP (lidar-only) ──
+    Reg/Strategy: "1"
+    Reg/Force3DoF: "false"
+
+    # ── ICP tuning ──
+    Icp/PointToPlane: "true"
+    Icp/PointToPlaneGroundNormalsUp: "0.8"
+    Icp/MaxCorrespondenceDistance: "1.0"
+    Icp/VoxelSize: "0.1"
+    Icp/MaxTranslation: "2.0"
+    Icp/Iterations: "30"
+    Icp/CorrespondenceRatio: "0.01"
+
+    # ── RGBD/SLAM graph ──
+    RGBD/NeighborLinkRefining: "true"
+    RGBD/ProximityBySpace: "true"
+    RGBD/ProximityMaxGraphDepth: "0"
+    RGBD/ProximityPathMaxNeighbors: "1"
+    RGBD/AngularUpdate: "0.1"
+    RGBD/LinearUpdate: "0.1"
+    RGBD/CreateOccupancyGrid: "true"
+    RGBD/OptimizeFromGraphEnd: "false"
+
+    # ── Memory ──
+    Mem/IncrementalMemory: "true"
+    Mem/InitWMWithAllNodes: "false"
+    Mem/STMSize: "30"
+
+    # ── 3D occupancy grid ──
+    Grid/3D: "true"
+    Grid/Sensor: "0"
+    Grid/CellSize: "0.05"
+    Grid/RangeMax: "20.0"
+    Grid/RangeMin: "0.3"
+    Grid/RayTracing: "true"
+    Grid/NormalsSegmentation: "true"
+    Grid/MaxGroundAngle: "45"
+    Grid/MaxObstacleHeight: "3.0"
+    # Spot's footprint — filter out points inside the robot body
+    Grid/FootprintLength: "1.1"
+    Grid/FootprintWidth: "0.5"
+    Grid/FootprintHeight: "0.6"

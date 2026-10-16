@@ -1,0 +1,187 @@
+# nav2r_mppi.yaml -- REAL-Spot port of nav2x_mppi2.yaml (A* seed + obstacle-aware MPPI).
+# nav2 1.1.18 (Humble), Boston Dynamics Spot. BYTE-FOR-BYTE identical control tuning to the
+# sim-validated nav2x_mppi2.yaml (footprint, all critics, motion_model Omni, vx_min -0.15,
+# vy_max 0.2, inflation 0.40, CostCritic critical_cost 100). ONLY the four REAL deltas differ:
+#   controller_server: use_sim_time False, odom_topic /spot/odometry   (sim: True, /Spot/odometry)
+#   local_costmap:     use_sim_time False, global_frame spot/odom, robot_base_frame spot/body
+#                                                                    (sim: True, odom, base_link)
+# Everything below those four lines is the sim tuning, unchanged.
+#
+# FRAME NOTE (verify at bring-up): global_frame `spot/odom` matches the /spot/odometry header
+# frame and run_cmu_nav_real.sh WORLD_FRAME=spot/odom. If rtabmap on real publishes odom as a
+# different frame name, change local_costmap.global_frame HERE and the relay TARGET_FRAME (launcher
+# ODOM_FRAME env) TOGETHER -- they must be the same frame. `tf2 view_frames` gate is in the checklist.
+#
+# static_layer = nvblox /map (walls the /scan lidar misses); obstacle_layer = /scan (produced by
+# the launcher's pointcloud_to_laserscan from /velodyne_points); inflation 0.40. unknown(-1) in
+# nvblox /map -> FREE (track_unknown_space:false) so MPPI can drive toward frontier goals in unknown.
+# Misspelled `AckermannConstrains` is required by this build. Caps stay 0.30 / 0.4.
+controller_server:
+  ros__parameters:
+    use_sim_time: False
+    controller_frequency: 20.0
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.5
+    odom_topic: /spot/odometry
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.1
+      movement_time_allowance: 30.0
+    general_goal_checker:
+      stateful: True
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.35
+      yaw_goal_tolerance: 3.15
+    FollowPath:
+      plugin: "nav2_mppi_controller::MPPIController"
+      time_steps: 56
+      model_dt: 0.05
+      batch_size: 2000
+      vx_std: 0.2
+      vy_std: 0.2
+      wz_std: 0.4
+      vx_max: 0.30
+      vx_min: -0.15
+      vy_max: 0.2
+      wz_max: 0.4
+      iteration_count: 1
+      prune_distance: 1.7
+      transform_tolerance: 0.2
+      temperature: 0.3
+      gamma: 0.015
+      motion_model: "Omni"
+      visualize: false
+      TrajectoryVisualizer:
+        trajectory_step: 5
+        time_step: 3
+      AckermannConstrains:
+        min_turning_r: 0.2
+      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic"]
+      ConstraintCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 4.0
+      CostCritic:
+        # critical_cost 300.0 -> 100.0: lowers the penalty for traversing INFLATED-non-lethal
+        # cells so the robot can cross the 0.40 inflation band to ESCAPE a pocket where inflation
+        # covers all nearby free space (the east-pocket MPPI_NO_TRAJ paralysis). collision_cost
+        # stays 1e6 so LETHAL cells remain forbidden -- tolerance rises for the soft band only.
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.0
+        critical_cost: 100.0
+        consider_footprint: true
+        collision_cost: 1000000.0
+        near_goal_distance: 0.5
+        trajectory_point_step: 2
+        inflation_layer_name: "inflation_layer"
+      GoalCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 2.0
+        threshold_to_consider: 1.0
+      GoalAngleCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.0
+        threshold_to_consider: 0.5
+      PreferForwardCritic:
+        # Reduced 5.0 -> 2.0 so reverse is available for dead-end self-extraction (MPPI_NO_TRAJ
+        # escape) without being punished out of existence; forward is still mildly preferred so
+        # normal driving stays forward-facing (cameras-only nvblox needs forward depth).
+        # Paired with vx_min -0.15 (was -0.05) to actually sample meaningful reverse velocities.
+        enabled: true
+        cost_power: 1
+        cost_weight: 2.0
+        threshold_to_consider: 0.5
+      PathAlignCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 16.0
+        max_path_occupancy_ratio: 0.05
+        trajectory_point_step: 3
+        threshold_to_consider: 0.5
+        offset_from_furthest: 20
+        use_path_orientations: false
+      PathFollowCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 10.0
+        offset_from_furthest: 5
+        threshold_to_consider: 1.4
+      PathAngleCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.0
+        offset_from_furthest: 4
+        threshold_to_consider: 0.5
+        max_angle_to_furthest: 1.0
+        forward_preference: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: False
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: spot/odom
+      robot_base_frame: spot/body
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.05
+      # Actual rectangular Spot body (~0.85x0.25m + margin -> 0.96x0.36m, base_link centred)
+      # instead of a circular robot_radius. With CostCritic consider_footprint:true the collision
+      # check uses this ORIENTED rectangle, so a pose PARALLEL to a thin wall (long axis along the
+      # wall, only the 0.18m half-width facing it) no longer reads as a fictional collision the way
+      # the 0.25-0.26 inscribed circle did -> fixes the parallel-wall MPPI_NO_TRAJ freeze.
+      footprint: "[[0.48, 0.18], [0.48, -0.18], [-0.48, -0.18], [-0.48, 0.18]]"
+      track_unknown_space: false
+      plugins: [static_layer, obstacle_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        enabled: True
+        map_topic: /map
+        map_subscribe_transient_local: True
+        subscribe_to_updates: false
+        track_unknown_space: false
+        trinary_costmap: true
+        lethal_cost_threshold: 100
+      obstacle_layer:
+        plugin: nav2_costmap_2d::ObstacleLayer
+        enabled: True
+        observation_sources: scan
+        # observation_persistence keeps lidar marks alive ~3s so a wall the VLP-16 saw at
+        # >1m stays in the costmap as the robot enters its ~1m min-range blind zone (where the
+        # scan can no longer see it). The static nvblox /map layer is the primary close-range
+        # backstop; this persistence covers walls not yet mapped.
+        scan:
+          topic: /scan
+          data_type: LaserScan
+          marking: True
+          clearing: True
+          max_obstacle_height: 2.0
+          min_obstacle_height: 0.0
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          observation_persistence: 1.0
+          expected_update_rate: 0.0
+          # true (2026-07-23): with the band-cropped MERGED cloud, most directions have no
+          # return -> p2l emits inf -> inf_is_valid:false DISCARDED them -> no clearing rays
+          # -> every transient mark accumulated forever in the rolling window (the phantom
+          # obstacle field). inf now clears to raytrace_max_range like an empty direction should.
+          inf_is_valid: true
+      inflation_layer:
+        plugin: nav2_costmap_2d::InflationLayer
+        enabled: True
+        inflation_radius: 0.40
+        cost_scaling_factor: 3.0
+        inflate_unknown: false
+      always_send_full_costmap: True

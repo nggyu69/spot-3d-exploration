@@ -1,0 +1,469 @@
+diff --git a/spot_driver/rviz/spot_template.yaml b/spot_driver/rviz/spot_template.yaml
+index 811fa79..7c14340 100644
+--- a/spot_driver/rviz/spot_template.yaml
++++ b/spot_driver/rviz/spot_template.yaml
+@@ -1,77 +1,307 @@
+ Panels:
+-  - Class: rviz_common/Displays
+-    Help Height: 123
+-    Name: Displays
+-    Property Tree Widget:
+-      Expanded:
+-        - /Global Options1
+-        - /Status1
+-        - /RobotModel1/Description Topic1
+-      Splitter Ratio: 0.5
+-    Tree Height: 838
+-  - Class: rviz_common/Selection
+-    Name: Selection
+-  - Class: rviz_common/Tool Properties
++- Class: rviz_common/Displays
++  Help Height: 123
++  Name: Displays
++  Property Tree Widget:
+     Expanded:
+-      - /2D Goal Pose1
+-      - /Publish Point1
+-    Name: Tool Properties
+-    Splitter Ratio: 0.5886790156364441
+-  - Class: rviz_common/Views
+-    Expanded:
+-      - /Current View1
+-    Name: Views
++    - /Global Options1
++    - /Status1
++    - /RobotModel1/Description Topic1
+     Splitter Ratio: 0.5
+-  - Class: spot_rviz_plugins::SpotPanel
+-    Name: SpotPanel
++  Tree Height: 838
++- Class: rviz_common/Selection
++  Name: Selection
++- Class: rviz_common/Tool Properties
++  Expanded:
++  - /2D Goal Pose1
++  - /Publish Point1
++  Name: Tool Properties
++  Splitter Ratio: 0.5886790156364441
++- Class: rviz_common/Views
++  Expanded:
++  - /Current View1
++  Name: Views
++  Splitter Ratio: 0.5
++- Class: spot_rviz_plugins::SpotPanel
++  Name: SpotPanel
+ Visualization Manager:
+-  Class: ""
++  Class: ''
+   Displays:
+-    - Alpha: 0.5
+-      Cell Size: 1
+-      Class: rviz_default_plugins/Grid
+-      Color: 160; 160; 164
+-      Enabled: true
+-      Line Style:
+-        Line Width: 0.029999999329447746
+-        Value: Lines
+-      Name: Grid
+-      Normal Cell Count: 0
+-      Offset:
+-        X: 0
+-        Y: 0
+-        Z: 0
+-      Plane: XY
+-      Plane Cell Count: 10
+-      Reference Frame: <Fixed Frame>
++  - Alpha: 0.5
++    Cell Size: 1
++    Class: rviz_default_plugins/Grid
++    Color: 160; 160; 164
++    Enabled: true
++    Line Style:
++      Line Width: 0.029999999329447746
++      Value: Lines
++    Name: Grid
++    Normal Cell Count: 0
++    Offset:
++      X: 0
++      Y: 0
++      Z: 0
++    Plane: XY
++    Plane Cell Count: 10
++    Reference Frame: <Fixed Frame>
++    Value: true
++  - Class: rviz_default_plugins/TF
++    Enabled: true
++    Frame Timeout: 15
++    Marker Scale: 1
++    Name: TF
++    Show Arrows: true
++    Show Axes: true
++    Show Names: false
++    Update Interval: 0
++    Value: true
++  - Alpha: 1
++    Class: rviz_default_plugins/RobotModel
++    Collision Enabled: false
++    Description File: ''
++    Description Source: Topic
++    Description Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /robot_description
++    Enabled: true
++    Name: RobotModel
++    TF Prefix: ''
++    Update Interval: 0
++    Value: true
++    Visual Enabled: true
++  - Alpha: 0.7
++    Class: rviz_default_plugins/Map
++    Color Scheme: map
++    Draw Behind: false
++    Enabled: true
++    Name: Map
++    Topic:
++      Depth: 1
++      Durability Policy: Transient Local
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /map
++    Update Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /map_updates
++    Use Timestamp: false
++    Value: true
++  - Class: rviz_default_plugins/MarkerArray
++    Enabled: true
++    Name: Frontiers
++    Namespaces: {}
++    Topic:
++      Depth: 100
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /explore/frontiers
++    Value: true
++  - Alpha: 1.0
++    Buffer Length: 1
++    Class: rviz_default_plugins/Path
++    Color: 25; 255; 0
++    Enabled: true
++    Head Diameter: 0.3
++    Head Length: 0.2
++    Length: 0.3
++    Line Style: Lines
++    Line Width: 0.03
++    Name: SmoothedPlan
++    Offset:
++      X: 0
++      Y: 0
++      Z: 0
++    Pose Color: 255; 85; 255
++    Pose Style: None
++    Radius: 0.03
++    Shaft Diameter: 0.1
++    Shaft Length: 0.1
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /plan
++    Value: true
++  - Alpha: 1.0
++    Autocompute Intensity Bounds: true
++    Autocompute Value Bounds:
++      Max Value: 10.0
++      Min Value: -10.0
++      Value: true
++    Axis: Z
++    Channel Name: intensity
++    Class: rviz_default_plugins/PointCloud2
++    Color: 255; 80; 80
++    Color Transformer: FlatColor
++    Decay Time: 0
++    Enabled: true
++    Invert Rainbow: false
++    Max Color: 255; 255; 255
++    Max Intensity: 4096
++    Min Color: 0; 0; 0
++    Min Intensity: 0
++    Name: PCFrontLeft
++    Position Transformer: XYZ
++    Selectable: true
++    Size (Pixels): 3
++    Size (m): 0.02
++    Style: Flat Squares
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Best Effort
++      Value: /spot/depth_registered/frontleft/points
++    Use Fixed Frame: true
++    Use rainbow: false
++    Value: true
++  - Alpha: 1.0
++    Autocompute Intensity Bounds: true
++    Autocompute Value Bounds:
++      Max Value: 10.0
++      Min Value: -10.0
++      Value: true
++    Axis: Z
++    Channel Name: intensity
++    Class: rviz_default_plugins/PointCloud2
++    Color: 255; 165; 0
++    Color Transformer: FlatColor
++    Decay Time: 0
++    Enabled: true
++    Invert Rainbow: false
++    Max Color: 255; 255; 255
++    Max Intensity: 4096
++    Min Color: 0; 0; 0
++    Min Intensity: 0
++    Name: PCFrontRight
++    Position Transformer: XYZ
++    Selectable: true
++    Size (Pixels): 3
++    Size (m): 0.02
++    Style: Flat Squares
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Best Effort
++      Value: /spot/depth_registered/frontright/points
++    Use Fixed Frame: true
++    Use rainbow: false
++    Value: true
++  - Alpha: 1.0
++    Autocompute Intensity Bounds: true
++    Autocompute Value Bounds:
++      Max Value: 10.0
++      Min Value: -10.0
+       Value: true
+-    - Class: rviz_default_plugins/TF
+-      Enabled: true
+-      Frame Timeout: 15
+-      Marker Scale: 1
+-      Name: TF
+-      Show Arrows: true
+-      Show Axes: true
+-      Show Names: false
+-      Update Interval: 0
++    Axis: Z
++    Channel Name: intensity
++    Class: rviz_default_plugins/PointCloud2
++    Color: 80; 255; 80
++    Color Transformer: FlatColor
++    Decay Time: 0
++    Enabled: true
++    Invert Rainbow: false
++    Max Color: 255; 255; 255
++    Max Intensity: 4096
++    Min Color: 0; 0; 0
++    Min Intensity: 0
++    Name: PCLeft
++    Position Transformer: XYZ
++    Selectable: true
++    Size (Pixels): 3
++    Size (m): 0.02
++    Style: Flat Squares
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Best Effort
++      Value: /spot/depth_registered/left/points
++    Use Fixed Frame: true
++    Use rainbow: false
++    Value: true
++  - Alpha: 1.0
++    Autocompute Intensity Bounds: true
++    Autocompute Value Bounds:
++      Max Value: 10.0
++      Min Value: -10.0
+       Value: true
+-    - Alpha: 1
+-      Class: rviz_default_plugins/RobotModel
+-      Collision Enabled: false
+-      Description File: ""
+-      Description Source: Topic
+-      Description Topic:
+-        Depth: 5
+-        Durability Policy: Volatile
+-        History Policy: Keep Last
+-        Reliability Policy: Reliable
+-        Value: /robot_description
+-      Enabled: true
+-      Name: RobotModel
+-      TF Prefix: ""
+-      Update Interval: 0
++    Axis: Z
++    Channel Name: intensity
++    Class: rviz_default_plugins/PointCloud2
++    Color: 255; 255; 80
++    Color Transformer: FlatColor
++    Decay Time: 0
++    Enabled: true
++    Invert Rainbow: false
++    Max Color: 255; 255; 255
++    Max Intensity: 4096
++    Min Color: 0; 0; 0
++    Min Intensity: 0
++    Name: PCRight
++    Position Transformer: XYZ
++    Selectable: true
++    Size (Pixels): 3
++    Size (m): 0.02
++    Style: Flat Squares
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Best Effort
++      Value: /spot/depth_registered/right/points
++    Use Fixed Frame: true
++    Use rainbow: false
++    Value: true
++  - Alpha: 1.0
++    Autocompute Intensity Bounds: true
++    Autocompute Value Bounds:
++      Max Value: 10.0
++      Min Value: -10.0
+       Value: true
+-      Visual Enabled: true
++    Axis: Z
++    Channel Name: intensity
++    Class: rviz_default_plugins/PointCloud2
++    Color: 80; 80; 255
++    Color Transformer: FlatColor
++    Decay Time: 0
++    Enabled: true
++    Invert Rainbow: false
++    Max Color: 255; 255; 255
++    Max Intensity: 4096
++    Min Color: 0; 0; 0
++    Min Intensity: 0
++    Name: PCBack
++    Position Transformer: XYZ
++    Selectable: true
++    Size (Pixels): 3
++    Size (m): 0.02
++    Style: Flat Squares
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      Filter size: 10
++      History Policy: Keep Last
++      Reliability Policy: Best Effort
++      Value: /spot/depth_registered/back/points
++    Use Fixed Frame: true
++    Use rainbow: false
++    Value: true
+   Enabled: true
+   Global Options:
+     Background Color: 48; 48; 48
+@@ -79,35 +309,35 @@ Visualization Manager:
+     Frame Rate: 30
+   Name: root
+   Tools:
+-    - Class: rviz_default_plugins/Interact
+-      Hide Inactive Objects: true
+-    - Class: rviz_default_plugins/MoveCamera
+-    - Class: rviz_default_plugins/Select
+-    - Class: rviz_default_plugins/FocusCamera
+-    - Class: rviz_default_plugins/Measure
+-      Line color: 128; 128; 0
+-    - Class: rviz_default_plugins/SetInitialPose
+-      Topic:
+-        Depth: 5
+-        Durability Policy: Volatile
+-        History Policy: Keep Last
+-        Reliability Policy: Reliable
+-        Value: /initialpose
+-    - Class: rviz_default_plugins/SetGoal
+-      Topic:
+-        Depth: 5
+-        Durability Policy: Volatile
+-        History Policy: Keep Last
+-        Reliability Policy: Reliable
+-        Value: /goal_pose
+-    - Class: rviz_default_plugins/PublishPoint
+-      Single click: true
+-      Topic:
+-        Depth: 5
+-        Durability Policy: Volatile
+-        History Policy: Keep Last
+-        Reliability Policy: Reliable
+-        Value: /clicked_point
++  - Class: rviz_default_plugins/Interact
++    Hide Inactive Objects: true
++  - Class: rviz_default_plugins/MoveCamera
++  - Class: rviz_default_plugins/Select
++  - Class: rviz_default_plugins/FocusCamera
++  - Class: rviz_default_plugins/Measure
++    Line color: 128; 128; 0
++  - Class: rviz_default_plugins/SetInitialPose
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /initialpose
++  - Class: rviz_default_plugins/SetGoal
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /goal_pose
++  - Class: rviz_default_plugins/PublishPoint
++    Single click: true
++    Topic:
++      Depth: 5
++      Durability Policy: Volatile
++      History Policy: Keep Last
++      Reliability Policy: Reliable
++      Value: /clicked_point
+   Transformation:
+     Current:
+       Class: rviz_default_plugins/TF
+@@ -134,7 +364,7 @@ Visualization Manager:
+       Target Frame: <Fixed Frame>
+       Value: Orbit (rviz)
+       Yaw: 3.9285404682159424
+-    Saved: ~
++    Saved: null
+ Window Geometry:
+   Displays:
+     collapsed: false
+diff --git a/spot_driver/spot_driver/spot_ros2.py b/spot_driver/spot_driver/spot_ros2.py
+index 3b48a61..15d2ba1 100644
+--- a/spot_driver/spot_driver/spot_ros2.py
++++ b/spot_driver/spot_driver/spot_ros2.py
+@@ -2645,9 +2645,11 @@ class SpotROS(Node):
+         if not self.spot_wrapper:
+             self.get_logger().info(f"Mock mode, received command vel {data}")
+             return
+-        self.spot_wrapper.velocity_cmd(
++        success, message = self.spot_wrapper.velocity_cmd(
+             v_x=data.linear.x, v_y=data.linear.y, v_rot=data.angular.z, cmd_duration=self.cmd_duration
+         )
++        if not success:
++            self.get_logger().error(f"velocity_cmd rejected: {message}")
+ 
+     def body_pose_callback(self, data: Pose) -> None:
+         """Callback for cmd_vel command"""
