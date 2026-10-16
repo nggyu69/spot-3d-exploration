@@ -1,0 +1,324 @@
+--- git status ---
+Not currently on any branch.
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
+	modified:   source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
+	modified:   source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
+	modified:   source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/commands.py
+	source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/rough_env_cfg.py
+
+no changes added to commit (use "git add" and/or "git commit -a") 
+
+
+--- git diff ---
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
+index 28572a7..cd6b857 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
+@@ -22,6 +22,26 @@ gym.register(
+     },
+ )
+ 
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughPPORunnerCfg",
++    },
++)
++
+ gym.register(
+     id="Isaac-Velocity-Flat-Spot-Play-v0",
+     entry_point="isaaclab.envs:ManagerBasedRLEnv",
+@@ -32,3 +52,43 @@ gym.register(
+         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_flat_ppo_cfg.yaml",
+     },
+ )
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Omni-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughOmniEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughOmniPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Omni-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughOmniEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughOmniPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1c-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1cEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1cPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1c-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1cEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1cPPORunnerCfg",
++    },
++)
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
+index 3985f6b..de714b2 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
+@@ -8,6 +8,45 @@ from isaaclab.utils import configclass
+ from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
+ 
+ 
++@configclass
++class SpotRoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
++    """PPO runner for the blind rough-terrain Spot task.
++
++    Network and PPO hyper-parameters are identical to the flat runner on purpose: the shipped flat
++    checkpoint `spot_policy.pt` is an MLP [512, 256, 128] over the same 48-dim observation, so the
++    weights load straight in as a warm start. Iteration budget follows the other robots' rough
++    configs (1500) rather than the flat config's 20000.
++    """
++
++    num_steps_per_env = 24
++    max_iterations = 1500
++    save_interval = 50
++    experiment_name = "spot_rough"
++    store_code_state = False
++    policy = RslRlPpoActorCriticCfg(
++        init_noise_std=1.0,
++        actor_obs_normalization=False,
++        critic_obs_normalization=False,
++        actor_hidden_dims=[512, 256, 128],
++        critic_hidden_dims=[512, 256, 128],
++        activation="elu",
++    )
++    algorithm = RslRlPpoAlgorithmCfg(
++        value_loss_coef=0.5,
++        use_clipped_value_loss=True,
++        clip_param=0.2,
++        entropy_coef=0.0025,
++        num_learning_epochs=5,
++        num_mini_batches=4,
++        learning_rate=1.0e-3,
++        schedule="adaptive",
++        gamma=0.99,
++        lam=0.95,
++        desired_kl=0.01,
++        max_grad_norm=1.0,
++    )
++
++
+ @configclass
+ class SpotFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+     num_steps_per_env = 24
+@@ -37,3 +76,27 @@ class SpotFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+         desired_kl=0.01,
+         max_grad_norm=1.0,
+     )
++
++
++@configclass
++class SpotRoughOmniPPORunnerCfg(SpotRoughPPORunnerCfg):
++    """Stage-1b fine-tune runner. Same network (it resumes stage-1 weights), shorter budget."""
++
++    max_iterations = 500
++    save_interval = 50
++    experiment_name = "spot_rough_omni"
++
++
++@configclass
++class SpotRoughStage1cPPORunnerCfg(SpotRoughOmniPPORunnerCfg):
++    """Stage-1c fine-tune runner.
++
++    `experiment_name` deliberately stays `spot_rough_omni`: `train.py` resolves `--load_run` inside
++    `logs/rsl_rl/<experiment_name>/`, so keeping the name puts the stage-1b checkpoint one plain
++    directory name away and makes the resume unambiguous. The stage-1b run directory is only ever
++    read.
++    """
++
++    max_iterations = 1000
++    save_interval = 50
++    experiment_name = "spot_rough_omni"
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
+index cf460b5..4277479 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
+@@ -6,5 +6,6 @@
+ 
+ """This sub-module contains the functions that are specific to the Spot locomotion task."""
+ 
++from .commands import *  # noqa: F401, F403
+ from .events import *  # noqa: F401, F403
+ from .rewards import *  # noqa: F401, F403
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
+index 05680e4..7b3433a 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
+@@ -190,6 +190,136 @@ def foot_clearance_reward(
+     return torch.exp(-torch.sum(reward, dim=1) / std)
+ 
+ 
++def foot_clearance_reward_terrain_relative(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, target_height: float, std: float, tanh_mult: float
++) -> torch.Tensor:
++    """Reward the swinging feet for clearing a specified height above the LOCAL ground.
++
++    Terrain-relative variant of :func:`foot_clearance_reward`, for training off flat ground.
++    The original compares each foot's absolute world Z against ``target_height``, which only means
++    "clearance" while the terrain sits at z = 0; up a ramp or on a stair landing it measures height
++    above the world origin, so the term rewards keeping the feet low in world space, i.e. it fights
++    every metre of elevation gained.
++
++    Here the reference is the lowest foot, which is the best estimate of the ground directly under
++    the robot available to a blind policy (this env has no height scanner). It is exact on flat
++    ground, correct to the width of the stance on a uniform slope, and never diverges with terrain
++    height. The velocity tanh gate is unchanged, so stance feet (which set the reference) still
++    contribute ~0 to the error.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    foot_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2]
++    ground_z = torch.min(foot_z, dim=1, keepdim=True).values
++    foot_z_target_error = torch.square(foot_z - ground_z - target_height)
++    foot_velocity_tanh = torch.tanh(tanh_mult * torch.norm(asset.data.body_lin_vel_w[:, asset_cfg.body_ids, :2], dim=2))
++    reward = foot_z_target_error * foot_velocity_tanh
++    return torch.exp(-torch.sum(reward, dim=1) / std)
++
++
++##
++# Zero-command / command-gated variants (stage-1b)
++#
++# THE BUG THESE FIX. Three shipped terms share the identical gate
++#     torch.logical_or(cmd > 0.0, body_vel > velocity_threshold)     # velocity_threshold = 0.5
++# namely `air_time_reward` (+5.0), `GaitReward` (+10.0) and `joint_position_penalty` (-0.7 with
++# stand_still_scale = 5.0). At *zero command* `cmd > 0.0` is False, so the robot's own speed decides
++# which branch it lands in, and crossing 0.5 m/s flips all three in its favour at once: it unlocks up
++# to +10.0/step of gait reward, switches air-time to the stepping branch, and divides the joint
++# position penalty by 5. The only thing pushing back is `base_linear_velocity_reward`, which at
++# 0.64 m/s of unwanted motion loses just exp(-0.64) -> ~0.47 x 5.0 = 2.4/step. The exploit pays about
++# four times its cost, so drifting is optimal — and the deployed policy drifts at **0.64 m/s**,
++# i.e. it parks itself just over the 0.5 threshold. That is the signature of a threshold exploit, not
++# of soft reward imbalance, and re-weighting alone would not remove it: the discontinuity has to go.
++#
++# The fix is to gate on the COMMAND only. Standing still under a zero command then earns exactly the
++# same gait/air-time reward as drifting (zero), so the tracking reward is left as the only gradient
++# and it points at v = 0. The dropped `body_vel` clause existed to keep shaping a robot that is still
++# moving under a zero command (e.g. after a push); at zero command we want it to stop, not to trot.
++##
++
++
++def air_time_reward_cmd_gated(
++    env: ManagerBasedRLEnv,
++    asset_cfg: SceneEntityCfg,
++    sensor_cfg: SceneEntityCfg,
++    mode_time: float,
++    velocity_threshold: float,
++) -> torch.Tensor:
++    """:func:`air_time_reward`, gated on the command only. See the note above."""
++    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
++    if contact_sensor.cfg.track_air_time is False:
++        raise RuntimeError("Activate ContactSensor's track_air_time!")
++    current_air_time = contact_sensor.data.current_air_time[:, sensor_cfg.body_ids]
++    current_contact_time = contact_sensor.data.current_contact_time[:, sensor_cfg.body_ids]
++
++    t_max = torch.max(current_air_time, current_contact_time)
++    t_min = torch.clip(t_max, max=mode_time)
++    stance_cmd_reward = torch.clip(current_contact_time - current_air_time, -mode_time, mode_time)
++    cmd = torch.norm(env.command_manager.get_command("base_velocity"), dim=1).unsqueeze(dim=1).expand(-1, 4)
++    reward = torch.where(
++        cmd > 0.0,
++        torch.where(t_max < mode_time, t_min, 0),
++        stance_cmd_reward,
++    )
++    return torch.sum(reward, dim=1)
++
++
++class GaitRewardCmdGated(GaitReward):
++    """:class:`GaitReward`, gated on the command only. See the note above."""
++
++    def __call__(
++        self,
++        env: ManagerBasedRLEnv,
++        std: float,
++        max_err: float,
++        velocity_threshold: float,
++        synced_feet_pair_names,
++        asset_cfg: SceneEntityCfg,
++        sensor_cfg: SceneEntityCfg,
++    ) -> torch.Tensor:
++        sync_reward_0 = self._sync_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[0][1])
++        sync_reward_1 = self._sync_reward_func(self.synced_feet_pairs[1][0], self.synced_feet_pairs[1][1])
++        sync_reward = sync_reward_0 * sync_reward_1
++        async_reward_0 = self._async_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[1][0])
++        async_reward_1 = self._async_reward_func(self.synced_feet_pairs[0][1], self.synced_feet_pairs[1][1])
++        async_reward_2 = self._async_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[1][1])
++        async_reward_3 = self._async_reward_func(self.synced_feet_pairs[1][0], self.synced_feet_pairs[0][1])
++        async_reward = async_reward_0 * async_reward_1 * async_reward_2 * async_reward_3
++        cmd = torch.norm(env.command_manager.get_command("base_velocity"), dim=1)
++        return torch.where(cmd > 0.0, sync_reward * async_reward, 0.0)
++
++
++def joint_position_penalty_cmd_gated(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, stand_still_scale: float, velocity_threshold: float
++) -> torch.Tensor:
++    """:func:`joint_position_penalty`, gated on the command only.
++
++    Note this one is a penalty, so the shipped gate let the robot *escape* the ``stand_still_scale``
++    multiplier by drifting. Command-gating it means a zero command always carries the stronger
++    pull back to the nominal stance, which is exactly what station-keeping wants.
++    """
++    asset: Articulation = env.scene[asset_cfg.name]
++    cmd = torch.linalg.norm(env.command_manager.get_command("base_velocity"), dim=1)
++    reward = torch.linalg.norm((asset.data.joint_pos - asset.data.default_joint_pos), dim=1)
++    return torch.where(cmd > 0.0, reward, stand_still_scale * reward)
++
++
++def stand_still_velocity_penalty(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, command_threshold: float = 0.05
++) -> torch.Tensor:
++    """Penalize any base motion while the commanded velocity is (near) zero.
++
++    Removing the exploit above leaves standing merely *not rewarded*; this makes drifting actively
++    expensive, which is what the ≤0.1 m / 20 s station-keeping requirement needs. Linear and angular
++    motion are both counted, since yaw drift is as unusable for teleop as translation. Envs under a
++    non-zero command contribute exactly zero, so this cannot fight command tracking.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    cmd = torch.linalg.norm(env.command_manager.get_command("base_velocity"), dim=1)
++    speed = torch.linalg.norm(asset.data.root_lin_vel_b[:, :2], dim=1) + torch.abs(asset.data.root_ang_vel_b[:, 2])
++    return torch.where(cmd < command_threshold, speed, torch.zeros_like(speed))
++
++
+ ##
+ # Regularization Penalties
+ ##

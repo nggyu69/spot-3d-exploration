@@ -1,0 +1,1309 @@
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
+index 28572a7..359544c 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/__init__.py
+@@ -22,6 +22,26 @@ gym.register(
+     },
+ )
+ 
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughPPORunnerCfg",
++    },
++)
++
+ gym.register(
+     id="Isaac-Velocity-Flat-Spot-Play-v0",
+     entry_point="isaaclab.envs:ManagerBasedRLEnv",
+@@ -32,3 +52,63 @@ gym.register(
+         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_flat_ppo_cfg.yaml",
+     },
+ )
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Omni-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughOmniEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughOmniPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Omni-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughOmniEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughOmniPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1c-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1cEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1cPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1c-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1cEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1cPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1d-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1dEnvCfg",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1dPPORunnerCfg",
++    },
++)
++
++gym.register(
++    id="Isaac-Velocity-Rough-Spot-Stage1d-Play-v0",
++    entry_point="isaaclab.envs:ManagerBasedRLEnv",
++    disable_env_checker=True,
++    kwargs={
++        "env_cfg_entry_point": f"{__name__}.rough_env_cfg:SpotRoughStage1dEnvCfg_PLAY",
++        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:SpotRoughStage1dPPORunnerCfg",
++    },
++)
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
+index 3985f6b..427bd00 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/agents/rsl_rl_ppo_cfg.py
+@@ -5,7 +5,59 @@
+ 
+ from isaaclab.utils import configclass
+ 
+-from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
++from isaaclab_rl.rsl_rl import (
++    RslRlOnPolicyRunnerCfg,
++    RslRlPpoActorCriticCfg,
++    RslRlPpoAlgorithmCfg,
++    RslRlSymmetryCfg,
++)
++
++# The symmetry function is referenced as a "module:attribute" string rather than imported. rsl_rl
++# resolves it with `string_to_callable` at runtime, which avoids importing the task's mdp package
++# from inside the agents package it is a sibling of, and makes the reference dump readably into the
++# run's own `params/agent.yaml` instead of as an opaque object reference.
++SPOT_SYMMETRY_FUNC = (
++    "isaaclab_tasks.manager_based.locomotion.velocity.config.spot.mdp.symmetry:compute_symmetric_states"
++)
++
++
++@configclass
++class SpotRoughPPORunnerCfg(RslRlOnPolicyRunnerCfg):
++    """PPO runner for the blind rough-terrain Spot task.
++
++    Network and PPO hyper-parameters are identical to the flat runner on purpose: the shipped flat
++    checkpoint `spot_policy.pt` is an MLP [512, 256, 128] over the same 48-dim observation, so the
++    weights load straight in as a warm start. Iteration budget follows the other robots' rough
++    configs (1500) rather than the flat config's 20000.
++    """
++
++    num_steps_per_env = 24
++    max_iterations = 1500
++    save_interval = 50
++    experiment_name = "spot_rough"
++    store_code_state = False
++    policy = RslRlPpoActorCriticCfg(
++        init_noise_std=1.0,
++        actor_obs_normalization=False,
++        critic_obs_normalization=False,
++        actor_hidden_dims=[512, 256, 128],
++        critic_hidden_dims=[512, 256, 128],
++        activation="elu",
++    )
++    algorithm = RslRlPpoAlgorithmCfg(
++        value_loss_coef=0.5,
++        use_clipped_value_loss=True,
++        clip_param=0.2,
++        entropy_coef=0.0025,
++        num_learning_epochs=5,
++        num_mini_batches=4,
++        learning_rate=1.0e-3,
++        schedule="adaptive",
++        gamma=0.99,
++        lam=0.95,
++        desired_kl=0.01,
++        max_grad_norm=1.0,
++    )
+ 
+ 
+ @configclass
+@@ -37,3 +89,67 @@ class SpotFlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
+         desired_kl=0.01,
+         max_grad_norm=1.0,
+     )
++
++
++@configclass
++class SpotRoughOmniPPORunnerCfg(SpotRoughPPORunnerCfg):
++    """Stage-1b fine-tune runner. Same network (it resumes stage-1 weights), shorter budget."""
++
++    max_iterations = 500
++    save_interval = 50
++    experiment_name = "spot_rough_omni"
++
++
++@configclass
++class SpotRoughStage1cPPORunnerCfg(SpotRoughOmniPPORunnerCfg):
++    """Stage-1c fine-tune runner.
++
++    `experiment_name` deliberately stays `spot_rough_omni`: `train.py` resolves `--load_run` inside
++    `logs/rsl_rl/<experiment_name>/`, so keeping the name puts the stage-1b checkpoint one plain
++    directory name away and makes the resume unambiguous. The stage-1b run directory is only ever
++    read.
++    """
++
++    max_iterations = 1000
++    save_interval = 50
++    experiment_name = "spot_rough_omni"
++
++
++@configclass
++class SpotRoughStage1dPPORunnerCfg(SpotRoughStage1cPPORunnerCfg):
++    """Stage-1d fine-tune runner: identical PPO settings, plus left/right symmetry augmentation.
++
++    Every transition is presented to the optimiser twice, original and mirrored, so a policy that
++    behaves differently on the two sides is penalised by construction. This is the root-cause lever
++    for the signed left/right defects stages 1b and 1c both carried — the leftward veer, the
++    positive standing roll, and rough left-hold survival trailing the mirrored right hold. See
++    `mdp/symmetry.py` for the mapping and for why only the left/right mirror is used (Spot's stance
++    is not fore-aft symmetric, so ANYmal's front/back augmentation does not transfer).
++
++    Data augmentation only, no mirror loss — the augmentation route is the one Isaac Lab's ANYmal
++    reference configuration uses, it needs no extra loss coefficient to balance, and it leaves the
++    network, the observation and the checkpoint format untouched so the stage-1c warm start loads
++    unchanged. It does roughly double the per-minibatch cost of the PPO update.
++    """
++
++    max_iterations = 1000
++    save_interval = 50
++    experiment_name = "spot_rough_omni"
++    algorithm = RslRlPpoAlgorithmCfg(
++        value_loss_coef=0.5,
++        use_clipped_value_loss=True,
++        clip_param=0.2,
++        entropy_coef=0.0025,
++        num_learning_epochs=5,
++        num_mini_batches=4,
++        learning_rate=1.0e-3,
++        schedule="adaptive",
++        gamma=0.99,
++        lam=0.95,
++        desired_kl=0.01,
++        max_grad_norm=1.0,
++        symmetry_cfg=RslRlSymmetryCfg(
++            use_data_augmentation=True,
++            data_augmentation_func=SPOT_SYMMETRY_FUNC,
++        ),
++    )
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
+index cf460b5..aaba291 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/__init__.py
+@@ -6,5 +6,7 @@
+ 
+ """This sub-module contains the functions that are specific to the Spot locomotion task."""
+ 
++from .commands import *  # noqa: F401, F403
+ from .events import *  # noqa: F401, F403
+ from .rewards import *  # noqa: F401, F403
++from .symmetry import *  # noqa: F401, F403
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
+index 05680e4..616d546 100644
+--- a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/rewards.py
+@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
+ 
+ import torch
+ 
++import isaaclab.utils.math as math_utils
+ from isaaclab.assets import Articulation, RigidObject
+ from isaaclab.managers import ManagerTermBase, SceneEntityCfg
+ from isaaclab.sensors import ContactSensor
+@@ -190,6 +191,216 @@ def foot_clearance_reward(
+     return torch.exp(-torch.sum(reward, dim=1) / std)
+ 
+ 
++def foot_clearance_reward_terrain_relative(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, target_height: float, std: float, tanh_mult: float
++) -> torch.Tensor:
++    """Reward the swinging feet for clearing a specified height above the LOCAL ground.
++
++    Terrain-relative variant of :func:`foot_clearance_reward`, for training off flat ground.
++    The original compares each foot's absolute world Z against ``target_height``, which only means
++    "clearance" while the terrain sits at z = 0; up a ramp or on a stair landing it measures height
++    above the world origin, so the term rewards keeping the feet low in world space, i.e. it fights
++    every metre of elevation gained.
++
++    Here the reference is the lowest foot, which is the best estimate of the ground directly under
++    the robot available to a blind policy (this env has no height scanner). It is exact on flat
++    ground, correct to the width of the stance on a uniform slope, and never diverges with terrain
++    height. The velocity tanh gate is unchanged, so stance feet (which set the reference) still
++    contribute ~0 to the error.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    foot_z = asset.data.body_pos_w[:, asset_cfg.body_ids, 2]
++    ground_z = torch.min(foot_z, dim=1, keepdim=True).values
++    foot_z_target_error = torch.square(foot_z - ground_z - target_height)
++    foot_velocity_tanh = torch.tanh(tanh_mult * torch.norm(asset.data.body_lin_vel_w[:, asset_cfg.body_ids, :2], dim=2))
++    reward = foot_z_target_error * foot_velocity_tanh
++    return torch.exp(-torch.sum(reward, dim=1) / std)
++
++
++##
++# Zero-command / command-gated variants (stage-1b)
++#
++# THE BUG THESE FIX. Three shipped terms share the identical gate
++#     torch.logical_or(cmd > 0.0, body_vel > velocity_threshold)     # velocity_threshold = 0.5
++# namely `air_time_reward` (+5.0), `GaitReward` (+10.0) and `joint_position_penalty` (-0.7 with
++# stand_still_scale = 5.0). At *zero command* `cmd > 0.0` is False, so the robot's own speed decides
++# which branch it lands in, and crossing 0.5 m/s flips all three in its favour at once: it unlocks up
++# to +10.0/step of gait reward, switches air-time to the stepping branch, and divides the joint
++# position penalty by 5. The only thing pushing back is `base_linear_velocity_reward`, which at
++# 0.64 m/s of unwanted motion loses just exp(-0.64) -> ~0.47 x 5.0 = 2.4/step. The exploit pays about
++# four times its cost, so drifting is optimal — and the deployed policy drifts at **0.64 m/s**,
++# i.e. it parks itself just over the 0.5 threshold. That is the signature of a threshold exploit, not
++# of soft reward imbalance, and re-weighting alone would not remove it: the discontinuity has to go.
++#
++# The fix is to gate on the COMMAND only. Standing still under a zero command then earns exactly the
++# same gait/air-time reward as drifting (zero), so the tracking reward is left as the only gradient
++# and it points at v = 0. The dropped `body_vel` clause existed to keep shaping a robot that is still
++# moving under a zero command (e.g. after a push); at zero command we want it to stop, not to trot.
++##
++
++
++def air_time_reward_cmd_gated(
++    env: ManagerBasedRLEnv,
++    asset_cfg: SceneEntityCfg,
++    sensor_cfg: SceneEntityCfg,
++    mode_time: float,
++    velocity_threshold: float,
++) -> torch.Tensor:
++    """:func:`air_time_reward`, gated on the command only. See the note above."""
++    contact_sensor: ContactSensor = env.scene.sensors[sensor_cfg.name]
++    if contact_sensor.cfg.track_air_time is False:
++        raise RuntimeError("Activate ContactSensor's track_air_time!")
++    current_air_time = contact_sensor.data.current_air_time[:, sensor_cfg.body_ids]
++    current_contact_time = contact_sensor.data.current_contact_time[:, sensor_cfg.body_ids]
++
++    t_max = torch.max(current_air_time, current_contact_time)
++    t_min = torch.clip(t_max, max=mode_time)
++    stance_cmd_reward = torch.clip(current_contact_time - current_air_time, -mode_time, mode_time)
++    cmd = torch.norm(env.command_manager.get_command("base_velocity"), dim=1).unsqueeze(dim=1).expand(-1, 4)
++    reward = torch.where(
++        cmd > 0.0,
++        torch.where(t_max < mode_time, t_min, 0),
++        stance_cmd_reward,
++    )
++    return torch.sum(reward, dim=1)
++
++
++class GaitRewardCmdGated(GaitReward):
++    """:class:`GaitReward`, gated on the command only. See the note above."""
++
++    def __call__(
++        self,
++        env: ManagerBasedRLEnv,
++        std: float,
++        max_err: float,
++        velocity_threshold: float,
++        synced_feet_pair_names,
++        asset_cfg: SceneEntityCfg,
++        sensor_cfg: SceneEntityCfg,
++    ) -> torch.Tensor:
++        sync_reward_0 = self._sync_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[0][1])
++        sync_reward_1 = self._sync_reward_func(self.synced_feet_pairs[1][0], self.synced_feet_pairs[1][1])
++        sync_reward = sync_reward_0 * sync_reward_1
++        async_reward_0 = self._async_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[1][0])
++        async_reward_1 = self._async_reward_func(self.synced_feet_pairs[0][1], self.synced_feet_pairs[1][1])
++        async_reward_2 = self._async_reward_func(self.synced_feet_pairs[0][0], self.synced_feet_pairs[1][1])
++        async_reward_3 = self._async_reward_func(self.synced_feet_pairs[1][0], self.synced_feet_pairs[0][1])
++        async_reward = async_reward_0 * async_reward_1 * async_reward_2 * async_reward_3
++        cmd = torch.norm(env.command_manager.get_command("base_velocity"), dim=1)
++        return torch.where(cmd > 0.0, sync_reward * async_reward, 0.0)
++
++
++def joint_position_penalty_cmd_gated(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, stand_still_scale: float, velocity_threshold: float
++) -> torch.Tensor:
++    """:func:`joint_position_penalty`, gated on the command only.
++
++    Note this one is a penalty, so the shipped gate let the robot *escape* the ``stand_still_scale``
++    multiplier by drifting. Command-gating it means a zero command always carries the stronger
++    pull back to the nominal stance, which is exactly what station-keeping wants.
++    """
++    asset: Articulation = env.scene[asset_cfg.name]
++    cmd = torch.linalg.norm(env.command_manager.get_command("base_velocity"), dim=1)
++    reward = torch.linalg.norm((asset.data.joint_pos - asset.data.default_joint_pos), dim=1)
++    return torch.where(cmd > 0.0, reward, stand_still_scale * reward)
++
++
++def stand_still_velocity_penalty(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, command_threshold: float = 0.05
++) -> torch.Tensor:
++    """Penalize any base motion while the commanded velocity is (near) zero.
++
++    Removing the exploit above leaves standing merely *not rewarded*; this makes drifting actively
++    expensive, which is what the ≤0.1 m / 20 s station-keeping requirement needs. Linear and angular
++    motion are both counted, since yaw drift is as unusable for teleop as translation. Envs under a
++    non-zero command contribute exactly zero, so this cannot fight command tracking.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    cmd = torch.linalg.norm(env.command_manager.get_command("base_velocity"), dim=1)
++    speed = torch.linalg.norm(asset.data.root_lin_vel_b[:, :2], dim=1) + torch.abs(asset.data.root_ang_vel_b[:, 2])
++    return torch.where(cmd < command_threshold, speed, torch.zeros_like(speed))
++
++
++##
++# Terrain-relative attitude (stage-1d)
++#
++# THE PROBLEM. `base_orientation_penalty` below measures tilt against **world** level. That is the
++# wrong reference for a robot whose job is walking up ramps: on a 0.4 rad slope a correctly
++# slope-aligned body scores sin(0.4) = 0.39, so the term charges the robot for the pitch the climb
++# requires. Stage 1 therefore had to weaken it from -3.0 to -1.0, and stage 1c could only lift it to
++# -1.5, which was too weak to remove a ~4.7 deg standing tilt bias. The user's actual complaint is
++# that the body "does not stay parallel to the ground" — parallel to the LOCAL SUPPORT SURFACE, not
++# to world level. Measured against that reference the two goals stop competing, and the penalty can
++# carry real weight without costing ramp capability.
++#
++# ESTIMATING THE SUPPORT SURFACE. The policy is blind, but the *reward* may use simulator ground
++# truth. The four foot positions are the cheapest exact-on-flat-ground estimate available and need
++# no extra sensor, so the deployment contract and the 48-dim observation are untouched.
++#
++# The normal is taken as the cross product of the two **diagonals** (fl->hr and fr->hl) rather than
++# by a least-squares fit, which is exact for four coplanar feet and — the reason it is the right
++# choice here — is unusually insensitive to Spot's trot. A trot lifts a diagonal pair together, and
++# raising both endpoints of a diagonal by the same amount leaves that diagonal's *direction*
++# unchanged, so swing height largely cancels out of the estimate. There is deliberately no contact
++# gating: all four feet always contribute. A `>= 3 contacts` branch would fire only intermittently
++# during a trot (which usually has two feet down) and would reintroduce exactly the kind of
++# discontinuous reward gate that produced the stage-1 drift exploit.
++##
++
++
++def _support_surface_normal_b(asset: RigidObject, foot_ids: list[int] | slice) -> torch.Tensor:
++    """Unit normal of the plane through the four feet, expressed in the body frame.
++
++    ``foot_ids`` must resolve in the order (front-left, front-right, hind-left, hind-right); the
++    caller is responsible for using a ``preserve_order=True`` :class:`SceneEntityCfg` so the two
++    diagonals are actually diagonals.
++
++    On flat ground this returns ``(0, 0, 1)`` in a level body frame, i.e. exactly the negation of
++    ``projected_gravity_b`` — so the penalties below reduce to :func:`base_orientation_penalty` when
++    the terrain is level, and only diverge from it where the ground is not.
++    """
++    p = asset.data.body_pos_w[:, foot_ids, :]
++    diag_fl_hr = p[:, 0] - p[:, 3]
++    diag_fr_hl = p[:, 1] - p[:, 2]
++    # ordered so the result points up out of the support surface for a normally-oriented stance
++    normal_w = torch.cross(diag_fr_hl, diag_fl_hr, dim=-1)
++    normal_b = math_utils.quat_apply_inverse(asset.data.root_quat_w, normal_w)
++    return normal_b / torch.clamp(torch.linalg.norm(normal_b, dim=-1, keepdim=True), min=1.0e-6)
++
++
++def terrain_relative_orientation_penalty(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg) -> torch.Tensor:
++    """Penalize body attitude that is not parallel to the local support surface.
++
++    Deliberately the same functional form as :func:`base_orientation_penalty` — the xy norm of a unit
++    body-frame vector, i.e. the sine of the deviation angle — so the two are directly comparable and
++    the magnitude reads in familiar units (0.026 is 1.5 deg). Linear rather than squared: the target
++    is a constant few-degree *bias*, and a squared penalty's gradient vanishes exactly where the
++    remaining error lives.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    normal_b = _support_surface_normal_b(asset, asset_cfg.body_ids)
++    return torch.linalg.norm(normal_b[:, :2], dim=1)
++
++
++def terrain_relative_orientation_standing_penalty(
++    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg, command_threshold: float = 0.05
++) -> torch.Tensor:
++    """:func:`terrain_relative_orientation_penalty`, applied only under a (near) zero command.
++
++    Standing is the case with no excuse: with no command to track and no swing legs to place, the
++    body should sit dead level on the surface it is standing on, and stage-1c still stood 4.7 deg off.
++    Stacking a stronger penalty on top of the always-on one is cheap because it costs nothing at all
++    to an env that is tracking a command.
++
++    Gated on the **command only**, never on body velocity — that gate is the stage-1 drift exploit
++    (see the note further up this file) and nothing in this file may reintroduce it.
++    """
++    asset: RigidObject = env.scene[asset_cfg.name]
++    cmd = torch.linalg.norm(env.command_manager.get_command("base_velocity"), dim=1)
++    tilt = torch.linalg.norm(_support_surface_normal_b(asset, asset_cfg.body_ids)[:, :2], dim=1)
++    return torch.where(cmd < command_threshold, tilt, torch.zeros_like(tilt))
++
++
+ ##
+ # Regularization Penalties
+ ##
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/commands.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/commands.py
+new file mode 100644
+index 0000000..41a134f
+--- /dev/null
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/commands.py
+@@ -0,0 +1,115 @@
++# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
++# All rights reserved.
++#
++# SPDX-License-Identifier: BSD-3-Clause
++
++"""Velocity command generator with dedicated pure-straight and pure-lateral sampling modes.
++
++WHY THIS EXISTS (stage 1c). `UniformVelocityCommand` samples vx, vy and wz independently and
++uniformly, so a *pure* command — one axis non-zero and the others at zero — is almost never drawn.
++With `lin_vel_y = (-1.0, 1.0)`, only ~5 % of samples have |vy| < 0.05, i.e. the policy is essentially
++never asked to walk in a straight line, and never asked to walk purely sideways either. Both of the
++defects stage-1b shipped follow from that:
++
++* **the leftward veer** (0.22 m/s of lateral drift under a straight-back command). The tracking
++  reward is `exp(-||v_xy - cmd_xy|| / std)` — an L2 norm over both axes, so when vx already carries
++  some error a small vy error adds sub-linearly and is cheap. Under a genuinely straight command the
++  same vy error is the *whole* error and is expensive. Training just never presented that case.
++* **weak sustained lateral holds on rough terrain** (46/64 envs survived a 19 s left hold). A
++  uniform draw nearly always mixes a large vx in, so a sustained pure strafe — exactly what
++  `eval_spot_cmd.py` measures and what a teleop operator does — is off-distribution.
++
++Both modes zero the other two axes and draw a magnitude away from zero, so the sample is a genuine
++single-axis hold rather than a near-zero command that the standing case already covers.
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING, Sequence
++
++import torch
++
++from isaaclab.envs.mdp.commands.commands_cfg import UniformVelocityCommandCfg
++from isaaclab.envs.mdp.commands.velocity_command import UniformVelocityCommand
++from isaaclab.utils import configclass
++
++if TYPE_CHECKING:
++    from isaaclab.envs import ManagerBasedEnv
++
++
++class SpotStructuredVelocityCommand(UniformVelocityCommand):
++    """Uniform velocity command with a fraction of pure-straight and pure-lateral samples.
++
++    Everything the base class does is preserved — including the standing-env logic, which runs in
++    `_update_command()` on every step and therefore still wins over anything written here.
++    """
++
++    cfg: SpotStructuredVelocityCommandCfg
++
++    def __init__(self, cfg: SpotStructuredVelocityCommandCfg, env: ManagerBasedEnv):
++        super().__init__(cfg, env)
++        self.is_straight_env = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
++        self.is_lateral_env = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
++
++    def __str__(self) -> str:
++        msg = super().__str__()
++        msg += f"\n\tStraight probability: {self.cfg.rel_straight_envs}"
++        msg += f"\n\tLateral probability: {self.cfg.rel_lateral_envs}"
++        return msg
++
++    def _signed_magnitude(self, count: int, rng: tuple[float, float]) -> torch.Tensor:
++        magnitude = torch.empty(count, device=self.device).uniform_(rng[0], rng[1])
++        sign = torch.randint(0, 2, (count,), device=self.device).float() * 2.0 - 1.0
++        return magnitude * sign
++
++    def _resample_command(self, env_ids: Sequence[int]):
++        super()._resample_command(env_ids)
++
++        env_ids = torch.as_tensor(env_ids, device=self.device, dtype=torch.long).reshape(-1)
++        if env_ids.numel() == 0:
++            return
++
++        # One draw partitions the envs, so the two modes never overlap and their probabilities add.
++        # Standing envs are excluded: their command is forced to zero every step anyway, and spending
++        # the straight/lateral budget on them would silently shrink both fractions.
++        draw = torch.rand(env_ids.numel(), device=self.device)
++        moving = ~self.is_standing_env[env_ids]
++        p_straight = self.cfg.rel_straight_envs
++        p_lateral = self.cfg.rel_lateral_envs
++        straight = (draw < p_straight) & moving
++        lateral = (draw >= p_straight) & (draw < p_straight + p_lateral) & moving
++
++        self.is_straight_env[env_ids] = straight
++        self.is_lateral_env[env_ids] = lateral
++
++        if bool(straight.any()):
++            ids = env_ids[straight]
++            self.vel_command_b[ids, 0] = self._signed_magnitude(ids.numel(), self.cfg.straight_speed_range)
++            self.vel_command_b[ids, 1] = 0.0
++            self.vel_command_b[ids, 2] = 0.0
++
++        if bool(lateral.any()):
++            ids = env_ids[lateral]
++            self.vel_command_b[ids, 0] = 0.0
++            self.vel_command_b[ids, 1] = self._signed_magnitude(ids.numel(), self.cfg.lateral_speed_range)
++            self.vel_command_b[ids, 2] = 0.0
++
++
++@configclass
++class SpotStructuredVelocityCommandCfg(UniformVelocityCommandCfg):
++    """Configuration for :class:`SpotStructuredVelocityCommand`."""
++
++    class_type: type = SpotStructuredVelocityCommand
++
++    rel_straight_envs: float = 0.0
++    """Fraction of non-standing envs commanded to drive straight (vy = wz = 0)."""
++
++    straight_speed_range: tuple[float, float] = (0.3, 1.5)
++    """Magnitude range for the straight mode; the sign is drawn 50/50, so backward is sampled as
++    often as forward."""
++
++    rel_lateral_envs: float = 0.0
++    """Fraction of non-standing envs commanded to strafe (vx = wz = 0)."""
++
++    lateral_speed_range: tuple[float, float] = (0.3, 1.0)
++    """Magnitude range for the lateral mode; the sign is drawn 50/50."""
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/symmetry.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/symmetry.py
+new file mode 100644
+index 0000000..27109e6
+--- /dev/null
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/mdp/symmetry.py
+@@ -0,0 +1,192 @@
++# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
++# All rights reserved.
++#
++# SPDX-License-Identifier: BSD-3-Clause
++
++"""Left/right mirror symmetry for Spot's 48-dim blind observation and 12-dim action.
++
++WHY THIS EXISTS (stage-1d). Stages 1b and 1c both produced a policy with a *signed* left/right
++asymmetry: a repeatable leftward veer on hardware, a constant positive roll while standing, and a
++rough-terrain left hold that survived 50/64 while the mirrored right hold survived 62/64. Those look
++like three complaints but they share one cause — nothing in the training setup ever told the policy
++that Spot is left/right symmetric, so PPO is free to learn a different controller for each side and
++whatever asymmetry the random seed hands it survives to convergence.
++
++Data augmentation states the symmetry directly: every collected transition is also presented to the
++optimiser mirrored, so a policy that behaves differently on the two sides is penalised by
++construction. This is the root-cause lever; the terrain-relative orientation rewards added alongside
++it in stage-1d treat the symptom.
++
++Only the **left/right** mirror is implemented. ANYmal's reference implementation
++(`velocity/mdp/symmetry/anymal.py`) also applies a front/back mirror, which is valid for ANYmal's
++fore-aft symmetric leg layout but **not** for Spot: Spot's nominal stance sets ``f[rl]_hy = 0.9``
++against ``h[rl]_hy = 1.1``, i.e. the front and hind legs are not mirror images, so a front/back
++augmentation would feed the optimiser transitions the robot cannot physically produce.
++
++Observation layout (from ``SpotObservationsCfg.PolicyCfg``, 48 dims, blind — unchanged by this
++module, which only ever permutes and sign-flips existing entries):
++
++===========  ======  ==============================================
++slice        dims    term
++===========  ======  ==============================================
++``[0:3]``    3       base linear velocity, body frame
++``[3:6]``    3       base angular velocity, body frame
++``[6:9]``    3       projected gravity, body frame
++``[9:12]``   3       velocity command (vx, vy, wz)
++``[12:24]``  12      joint positions, relative to default
++``[24:36]``  12      joint velocities
++``[36:48]``  12      previous action
++===========  ======  ==============================================
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++import torch
++from tensordict import TensorDict
++
++if TYPE_CHECKING:
++    from isaaclab.envs import ManagerBasedRLEnv
++
++__all__ = ["compute_symmetric_states"]
++
++
++# cached per articulation: (mirror permutation, per-joint sign flip)
++_JOINT_MIRROR_CACHE: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
++
++
++def _mirror_joint_name(name: str) -> str:
++    """Map a Spot joint name to its left/right mirror (``fl_hx`` <-> ``fr_hx``)."""
++    side = {"l": "r", "r": "l"}
++    # Spot joint names are "<f|h><l|r>_<hx|hy|kn>"; only the side character moves.
++    return name[0] + side[name[1]] + name[2:]
++
++
++def _resolve_joint_mirror(env: ManagerBasedRLEnv) -> tuple[torch.Tensor, torch.Tensor]:
++    """Build (and cache) the joint mirror permutation and sign flip for Spot.
++
++    Resolved **by joint name** rather than hard-coded indices: Isaac Sim's articulation ordering is
++    a property of the USD parse, and a wrong permutation here would silently train on physically
++    impossible mirrored states rather than fail loudly.
++
++    The mapping is then verified against the robot's own nominal stance. Mirroring the default joint
++    positions must reproduce the default joint positions exactly — Spot's stance has
++    ``[fh]l_hx = +0.1`` against ``[fh]r_hx = -0.1`` and side-independent ``hy``/``kn``, so this check
++    fails loudly if either the permutation or the ``hx`` sign flip is wrong.
++    """
++    asset = env.scene["robot"]
++    key = id(asset)
++    if key in _JOINT_MIRROR_CACHE:
++        return _JOINT_MIRROR_CACHE[key]
++
++    names = list(asset.data.joint_names)
++    index_of = {n: i for i, n in enumerate(names)}
++
++    perm = torch.zeros(len(names), dtype=torch.long, device=asset.device)
++    sign = torch.ones(len(names), device=asset.device)
++    for i, name in enumerate(names):
++        mirrored = _mirror_joint_name(name)
++        if mirrored not in index_of:
++            raise RuntimeError(f"Spot symmetry: no left/right mirror for joint '{name}' (tried '{mirrored}').")
++        perm[i] = index_of[mirrored]
++        # hip abduction rotates about the body x axis, so it changes sign across the sagittal plane.
++        # hip flexion (hy) and knee (kn) rotate about y and are unaffected.
++        if name.endswith("_hx"):
++            sign[i] = -1.0
++
++    # verification against the nominal stance, on real robot data
++    default = asset.data.default_joint_pos[0]
++    mirrored_default = default[perm] * sign
++    max_err = (mirrored_default - default).abs().max().item()
++    if max_err > 1e-6:
++        raise RuntimeError(
++            "Spot symmetry: mirroring the default joint positions did not reproduce them "
++            f"(max error {max_err:.3e}). The permutation or the hx sign flip is wrong.\n"
++            f"  joint order : {names}\n"
++            f"  default     : {default.tolist()}\n"
++            f"  mirrored    : {mirrored_default.tolist()}"
++        )
++
++    print("[INFO] Spot left/right symmetry resolved and verified against the nominal stance.")
++    print(f"       joint order    : {names}")
++    print(f"       mirror perm    : {perm.tolist()}")
++    print(f"       sign flip (-1) : {[names[i] for i in range(len(names)) if sign[i] < 0]}")
++
++    _JOINT_MIRROR_CACHE[key] = (perm, sign)
++    return perm, sign
++
++
++def _mirror_joint_data(joint_data: torch.Tensor, perm: torch.Tensor, sign: torch.Tensor) -> torch.Tensor:
++    """Swap left and right legs and flip the sign of the hip-abduction joints."""
++    return joint_data[..., perm] * sign
++
++
++def _mirror_policy_obs(env: ManagerBasedRLEnv, obs: torch.Tensor) -> torch.Tensor:
++    """Reflect a batch of 48-dim policy observations through Spot's sagittal plane."""
++    perm, sign = _resolve_joint_mirror(env)
++    out = obs.clone()
++    device = obs.device
++    # linear velocity: v_y flips
++    out[:, 0:3] = obs[:, 0:3] * torch.tensor([1.0, -1.0, 1.0], device=device)
++    # angular velocity: roll and yaw rates flip, pitch rate does not
++    out[:, 3:6] = obs[:, 3:6] * torch.tensor([-1.0, 1.0, -1.0], device=device)
++    # projected gravity: same as any body-frame vector
++    out[:, 6:9] = obs[:, 6:9] * torch.tensor([1.0, -1.0, 1.0], device=device)
++    # velocity command (vx, vy, wz): lateral and yaw commands flip
++    out[:, 9:12] = obs[:, 9:12] * torch.tensor([1.0, -1.0, -1.0], device=device)
++    # joint positions (relative to default), velocities, and the previous action
++    out[:, 12:24] = _mirror_joint_data(obs[:, 12:24], perm, sign)
++    out[:, 24:36] = _mirror_joint_data(obs[:, 24:36], perm, sign)
++    out[:, 36:48] = _mirror_joint_data(obs[:, 36:48], perm, sign)
++    return out
++
++
++@torch.no_grad()
++def compute_symmetric_states(
++    env: ManagerBasedRLEnv,
++    obs: TensorDict | None = None,
++    actions: torch.Tensor | None = None,
++):
++    """Augment observations and actions with their left/right mirror image.
++
++    Returns two augmentations per sample, stacked along the batch dimension: the original first,
++    then the mirror. rsl_rl infers the augmentation count from the returned batch size and assumes
++    the original occupies the leading block, so that ordering is part of the contract.
++
++    Args:
++        env: The environment instance (the rsl_rl vec-env wrapper).
++        obs: The observation tensor dictionary. Defaults to None.
++        actions: The action tensor. Defaults to None.
++
++    Returns:
++        The augmented observations and actions, or None for whichever input was None.
++    """
++    base_env = env.unwrapped
++
++    if obs is not None:
++        # `obs.repeat` copies every group; only "policy" is mirrored below, so any additional group
++        # would be duplicated un-mirrored and would silently poison the augmentation. Spot's env
++        # defines exactly one group, and this asserts that stays true.
++        extra_groups = [k for k in obs.keys() if k != "policy"]
++        if extra_groups:
++            raise RuntimeError(f"Spot symmetry mirrors the 'policy' group only; found also {extra_groups}.")
++        batch_size = obs.batch_size[0]
++        obs_aug = obs.repeat(2)
++        obs_aug["policy"][:batch_size] = obs["policy"][:]
++        obs_aug["policy"][batch_size:] = _mirror_policy_obs(base_env, obs["policy"])
++    else:
++        obs_aug = None
++
++    if actions is not None:
++        perm, sign = _resolve_joint_mirror(base_env)
++        batch_size = actions.shape[0]
++        actions_aug = torch.zeros(batch_size * 2, actions.shape[1], device=actions.device)
++        actions_aug[:batch_size] = actions[:]
++        # the action is a joint-position offset in the same ordering as the joint state, so it
++        # mirrors identically
++        actions_aug[batch_size:] = _mirror_joint_data(actions, perm, sign)
++    else:
++        actions_aug = None
++
++    return obs_aug, actions_aug
+diff --git a/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/rough_env_cfg.py b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/rough_env_cfg.py
+new file mode 100644
+index 0000000..a20911f
+--- /dev/null
++++ b/source/isaaclab_tasks/isaaclab_tasks/manager_based/locomotion/velocity/config/spot/rough_env_cfg.py
+@@ -0,0 +1,515 @@
++# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
++# All rights reserved.
++#
++# SPDX-License-Identifier: BSD-3-Clause
++
++"""Rough-terrain (ramps / dunes / uneven ground) environment for Boston Dynamics Spot.
++
++Isaac Lab ships no rough env for Spot — it is the only legged robot without one — so this file is
++the local addition. Stage 1 is deliberately BLIND: no height scanner, observation stays 48-dim and
++byte-compatible with the shipped flat policy, so deploying the result into `spot_lidar_ros2.py` is a
++policy-path swap with no observation plumbing.
++
++Terrain mix is weighted for our priority order (ramps > uneven/dune > stairs) and includes wavy
++"dune" terrain because that is what the evaluation world looks like. Reward changes vs the flat env
++are documented inline in `__post_init__` — the shipped Spot reward set was tuned by The AI Institute
++for a near-flat trot and three of its terms fight sloped ground.
++"""
++
++import isaaclab.sim as sim_utils
++import isaaclab.terrains as terrain_gen
++from isaaclab.managers import RewardTermCfg, SceneEntityCfg
++from isaaclab.terrains import TerrainImporterCfg
++from isaaclab.utils import configclass
++from isaaclab.utils.assets import ISAACLAB_NUCLEUS_DIR
++
++import isaaclab_tasks.manager_based.locomotion.velocity.config.spot.mdp as spot_mdp
++
++from .flat_env_cfg import SpotFlatEnvCfg
++
++##
++# Terrain
++##
++
++SPOT_ROUGH_TERRAINS_CFG = terrain_gen.TerrainGeneratorCfg(
++    size=(8.0, 8.0),
++    border_width=20.0,
++    num_rows=10,  # rows = difficulty levels, walked by the terrain_levels_vel curriculum
++    num_cols=20,  # cols = terrain types, allocated by `proportion`
++    horizontal_scale=0.1,
++    vertical_scale=0.005,
++    slope_threshold=0.75,
++    use_cache=False,
++    curriculum=True,  # row index == difficulty; required by the terrain_levels_vel curriculum term
++    sub_terrains={
++        # -- priority 1: ramps, up and down (2x the stock 0.10 each)
++        "hf_pyramid_slope": terrain_gen.HfPyramidSlopedTerrainCfg(
++            proportion=0.25, slope_range=(0.0, 0.4), platform_width=2.0, border_width=0.25
++        ),
++        "hf_pyramid_slope_inv": terrain_gen.HfInvertedPyramidSlopedTerrainCfg(
++            proportion=0.25, slope_range=(0.0, 0.4), platform_width=2.0, border_width=0.25
++        ),
++        # -- priority 2a: dunes. Not in the stock mix at all; added because the evaluation world is
++        #    dune-like wavy ground. 3 waves over an 8 m tile = 2.67 m wavelength (broad, dune-like);
++        #    effective height is 0.5*A*(sin+cos), so A=0.30 at full difficulty gives ~0.42 m
++        #    peak-to-trough and a ~19.5 deg maximum face — inside the ramp envelope by design.
++        "hf_wave": terrain_gen.HfWaveTerrainCfg(
++            proportion=0.15, amplitude_range=(0.05, 0.30), num_waves=3, border_width=0.25
++        ),
++        # -- priority 2b: uneven ground (this is what the flat env already trains on, at +-2-5 cm)
++        "random_rough": terrain_gen.HfRandomUniformTerrainCfg(
++            proportion=0.15, noise_range=(0.02, 0.10), noise_step=0.02, border_width=0.25
++        ),
++        "boxes": terrain_gen.MeshRandomGridTerrainCfg(
++            proportion=0.10, grid_width=0.45, grid_height_range=(0.05, 0.15), platform_width=2.0
++        ),
++        # -- priority 3: stairs, kept token for stage 1. Blind policies plateau around 17 cm steps
++        #    (Miki et al.), so the stock 0.23 m ceiling is lowered to 0.15 m: stairs are the job of
++        #    the later perceptive stage, these tiles only keep the skill from being wholly absent.
++        "pyramid_stairs": terrain_gen.MeshPyramidStairsTerrainCfg(
++            proportion=0.05,
++            step_height_range=(0.05, 0.15),
++            step_width=0.3,
++            platform_width=3.0,
++            border_width=1.0,
++            holes=False,
++        ),
++        "pyramid_stairs_inv": terrain_gen.MeshInvertedPyramidStairsTerrainCfg(
++            proportion=0.05,
++            step_height_range=(0.05, 0.15),
++            step_width=0.3,
++            platform_width=3.0,
++            border_width=1.0,
++            holes=False,
++        ),
++    },
++)
++"""Slope-weighted rough terrain for Spot, with dune (wave) tiles and de-emphasised stairs."""
++
++
++##
++# Environment
++##
++
++
++@configclass
++class SpotRoughEnvCfg(SpotFlatEnvCfg):
++    """Blind rough-terrain config for Spot: ramps, dunes, uneven ground, token stairs.
++
++    Physics, actuators, action scale and decimation are inherited unchanged from the flat env —
++    those are hardware-validated and are not ours to retune.
++    """
++
++    def __post_init__(self):
++        # post init of parent (SpotFlatEnvCfg -> LocomotionVelocityRoughEnvCfg)
++        super().__post_init__()
++
++        # ------------------------------------------------------------------ terrain
++        # Replace the cobblestone terrain wholesale. `max_init_terrain_level` is low so the
++        # curriculum is visible climbing from easy rows instead of starting mid-ladder and
++        # thrashing (the flat env starts at the top row, num_rows-1).
++        self.scene.terrain = TerrainImporterCfg(
++            prim_path="/World/ground",
++            terrain_type="generator",
++            terrain_generator=SPOT_ROUGH_TERRAINS_CFG,
++            max_init_terrain_level=2,
++            collision_group=-1,
++            physics_material=sim_utils.RigidBodyMaterialCfg(
++                friction_combine_mode="multiply",
++                restitution_combine_mode="multiply",
++                static_friction=1.0,
++                dynamic_friction=1.0,
++            ),
++            visual_material=sim_utils.MdlFileCfg(
++                mdl_path=f"{ISAACLAB_NUCLEUS_DIR}/Materials/TilesMarbleSpiderWhiteBrickBondHoned/TilesMarbleSpiderWhiteBrickBondHoned.mdl",
++                project_uvw=True,
++                texture_scale=(0.25, 0.25),
++            ),
++            debug_vis=False,  # no marker prims: this env only ever runs headless
++        )
++
++        # BLIND on purpose: keeps the observation at 48 dims, so the trained policy drops into the
++        # existing Isaac Sim runtime as a file swap and needs no elevation map at deploy time.
++        self.scene.height_scanner = None
++
++        # ------------------------------------------------------------- command ranges
++        # The flat env commands up to 3.0 m/s. On 20 deg terrain that is unreachable, and the
++        # curriculum's demote rule is `distance < |cmd| * episode_len * 0.5`, so impossible commands
++        # would demote otherwise-successful envs. Trim to what the nav stack actually asks for.
++        self.commands.base_velocity.ranges.lin_vel_x = (-1.5, 2.0)
++        self.commands.base_velocity.ranges.lin_vel_y = (-1.0, 1.0)
++        self.commands.base_velocity.ranges.ang_vel_z = (-1.5, 1.5)
++
++        # ------------------------------------------------------------- reward surgery
++        # 1. foot_clearance measured world-absolute is wrong off flat ground (same defect class as
++        #    IsaacLab #1698): it rewards low feet in world Z, i.e. penalises elevation. Swap in the
++        #    terrain-relative variant, which references the lowest foot. Weight/params unchanged.
++        self.rewards.foot_clearance.func = spot_mdp.foot_clearance_reward_terrain_relative
++
++        # 2. base_orientation penalises |projected_gravity_xy|, i.e. any tilt off world-flat. On a
++        #    0.4 rad ramp a correctly slope-aligned body scores sin(0.4)=0.39 -> -1.17/step at the
++        #    stock weight, directly opposing the pitch a climb requires. Down-weight rather than
++        #    delete: it still suppresses the roll/pitch wobble that rolled Spot over in Webots.
++        self.rewards.base_orientation.weight = -1.0
++
++        # 3. GaitReward (+10.0, diagonal trot) is left at its shipped weight. It is the highest
++        #    weighted term and the reason the gait looks like Spot's; the warm start depends on it
++        #    staying put. Revisit only if the curriculum stalls on the box/stair tiles.
++
++        # ------------------------------------------------------------- terminations
++        # Stock terminates on >1 N contact on `body` OR `.*leg`. On dune crests, box edges and stair
++        # risers a shin brush is normal, not a fall, and terminating on it truncates exactly the
++        # episodes we need to learn from. Terminate on the body only; the gait/air-time rewards
++        # already make knee-walking unattractive.
++        self.terminations.body_contact.params["sensor_cfg"] = SceneEntityCfg(
++            "contact_forces", body_names=["body"]
++        )
++
++
++@configclass
++class SpotRoughEnvCfg_PLAY(SpotRoughEnvCfg):
++    """Small deterministic variant for `play.py` (checkpoint inspection and ONNX/JIT export)."""
++
++    def __post_init__(self) -> None:
++        super().__post_init__()
++
++        # smaller scene
++        self.scene.num_envs = 50
++        self.scene.env_spacing = 2.5
++        # spawn across the grid rather than at a fixed curriculum level
++        self.scene.terrain.max_init_terrain_level = None
++        if self.scene.terrain.terrain_generator is not None:
++            self.scene.terrain.terrain_generator.num_rows = 5
++            self.scene.terrain.terrain_generator.num_cols = 5
++            self.scene.terrain.terrain_generator.curriculum = False
++
++        # disable randomisation for play
++        self.observations.policy.enable_corruption = False
++        self.events.base_external_force_torque = None
++        self.events.push_robot = None
++
++
++##
++# Stage 1b — omnidirectional / station-keeping / smoothness fine-tune
++##
++
++
++@configclass
++class SpotRoughOmniEnvCfg(SpotRoughEnvCfg):
++    """Stage-1b: fixes the zero-command drift, makes all four command axes usable, smooths the gait.
++
++    Deployment of stage-1 (see `deploy_stage1_report.md`) found a clean upright gait that crossed
++    dune relief but drifted forward at **0.64 m/s under a zero command**, which is unusable for
++    teleop. Everything below is aimed at that plus the user's new requirements (backward and lateral
++    walking, smoother motion), while keeping the stage-1 terrain so the terrain skill is not lost.
++    """
++
++    def __post_init__(self):
++        super().__post_init__()
++
++        # --------------------------------------------------------- 1. the drift bug
++        # Root cause is a threshold exploit, not soft imbalance: `air_time`, `gait` and
++        # `joint_pos` all gate on `cmd > 0 OR body_vel > 0.5`, so at zero command the robot's own
++        # speed picks the branch, and crossing 0.5 m/s unlocks all three at once (up to +10/step of
++        # gait alone) for ~2.4/step of tracking loss. The deployed drift of 0.64 m/s sits just above
++        # that 0.5 threshold — the policy parked itself in the exploit. Re-weighting cannot remove a
++        # discontinuity, so the gates themselves are replaced with command-only versions.
++        self.rewards.air_time.func = spot_mdp.air_time_reward_cmd_gated
++        self.rewards.gait.func = spot_mdp.GaitRewardCmdGated
++        self.rewards.joint_pos.func = spot_mdp.joint_position_penalty_cmd_gated
++
++        # With the exploit gone, standing is merely un-rewarded; this makes drifting cost something.
++        self.rewards.stand_still = RewardTermCfg(
++            func=spot_mdp.stand_still_velocity_penalty,
++            weight=-3.0,
++            params={"asset_cfg": SceneEntityCfg("robot"), "command_threshold": 0.05},
++        )
++
++        # Train station-keeping far more often: 10 % -> 25 % of envs get a zero command.
++        self.commands.base_velocity.rel_standing_envs = 0.25
++
++        # --------------------------------------------------------- 2. omnidirectional tracking
++        # Symmetric in x so backward is sampled as often as forward (stage-1 spent 43 % of samples
++        # on x<0 but with a longer forward tail, and the user reports backward walking failing).
++        self.commands.base_velocity.ranges.lin_vel_x = (-1.5, 1.5)
++        self.commands.base_velocity.ranges.lin_vel_y = (-1.0, 1.0)
++        self.commands.base_velocity.ranges.ang_vel_z = (-1.5, 1.5)
++        # Tracking must outrank the shaping terms it competes with, or "survive" beats "obey".
++        self.rewards.base_linear_velocity.weight = 8.0
++        self.rewards.base_angular_velocity.weight = 8.0
++
++        # --------------------------------------------------------- 3. smoothness
++        # `action_smoothness_penalty` is the action-rate term (||a_t - a_{t-1}||).
++        self.rewards.action_smoothness.weight = -2.5
++        # Joint acceleration was penalised on the hips only; extend to every joint and raise it.
++        self.rewards.joint_acc.weight = -2.5e-4
++        self.rewards.joint_acc.params["asset_cfg"] = SceneEntityCfg("robot", joint_names=".*")
++        # The trot lock is the single strongest term and fights both smoothness and omnidirectional
++        # gaits (a lateral walk is not a diagonal trot). Halved, per lever 2 of the stage-1 report.
++        self.rewards.gait.weight = 5.0
++
++        # --------------------------------------------------------- 4. terrain retention
++        # Terrain, physics, actuators and the blind 48-dim observation are inherited untouched:
++        # fine-tuning on the same distribution is what stops stage-1's terrain skill regressing.
++
++
++@configclass
++class SpotRoughOmniEnvCfg_PLAY(SpotRoughOmniEnvCfg):
++    """Play/eval variant of stage-1b."""
++
++    def __post_init__(self) -> None:
++        super().__post_init__()
++        self.scene.num_envs = 50
++        self.scene.env_spacing = 2.5
++        self.scene.terrain.max_init_terrain_level = None
++        if self.scene.terrain.terrain_generator is not None:
++            self.scene.terrain.terrain_generator.num_rows = 5
++            self.scene.terrain.terrain_generator.num_cols = 5
++            self.scene.terrain.terrain_generator.curriculum = False
++        self.observations.policy.enable_corruption = False
++        self.events.base_external_force_torque = None
++        self.events.push_robot = None
++
++
++##
++# Stage 1c — leftward veer, lateral-on-rough, gait smoothness
++##
++
++
++@configclass
++class SpotRoughStage1cEnvCfg(SpotRoughOmniEnvCfg):
++    """Stage-1c: kill the leftward veer, recover lateral survival on rough ground, calm the gait.
++
++    Deployment of stage-1b (`deploy_stage1_report.md` §A4) passed all seven per-axis gates but found
++    three things the gates did not cover:
++
++    1. a **repeatable leftward veer** — ~0.22 m/s of lateral drift under a straight-back command and
++       ~25 deg of heading drift over an 18 s open-loop forward run;
++    2. **sustained lateral holds on rough terrain regressed** against stage-1 (46/64 envs survived a
++       19 s left hold vs 56/64), with a 0.181 m/s left tracking error;
++    3. a **visibly busy gait** — 7-9 deg of roll/pitch against the stock policy's ~2 deg, plus a
++       constant +4.4 deg roll while standing.
++
++    Everything stage-1b fixed is inherited untouched. In particular **every reward gate stays
++    command-only**: reintroducing a `body_vel > threshold` clause anywhere is what produced the
++    stage-1 drift exploit, and no term added here reads body velocity to decide whether it applies.
++    """
++
++    def __post_init__(self):
++        super().__post_init__()
++
++        # ----------------------------------------------------------------- 1. the veer
++        # Two instruments, in order of force.
++        #
++        # (a) Sample commands that actually ask for a straight line. Uniform independent sampling of
++        #     (vx, vy, wz) over the stage-1b ranges puts |vy| < 0.05 on only ~5 % of samples, so the
++        #     policy was almost never asked to hold a heading — see `mdp/commands.py` for the full
++        #     argument. 20 % of moving envs now get a pure longitudinal command (vy = wz = 0), sign
++        #     drawn 50/50 so backing up straight — the exact deployment complaint — is half of them.
++        #
++        # (b) Sharpen the linear tracking kernel. `exp(-e/std)` with std = 1.0 charges a 0.22 m/s
++        #     veer only exp(-0.22) = 0.80 of the term; at std = 0.5 it is exp(-0.44) = 0.64, and the
++        #     marginal cost per m/s of error at that operating point rises ~1.6x. Combined with (a),
++        #     which stops the L2 norm from diluting a lateral error behind a longitudinal one, this
++        #     is a much larger gradient on the veer than any add-on penalty would be — which is why
++        #     no dedicated lateral-drift term was added: at 8.0 weight the tracking reward already
++        #     dominates every penalty in the set by an order of magnitude.
++        self.rewards.base_linear_velocity.params["std"] = 0.5
++        # Heading drift is the angular half of the same complaint. std = 2.0 charges a 0.15 rad/s
++        # yaw error only 7 % of the term; 1.0 doubles that. Kept looser than the linear kernel
++        # because yaw on sloped ground is genuinely noisier than translation.
++        self.rewards.base_angular_velocity.params["std"] = 1.0
++
++        # -------------------------------------------------- 2. lateral tracking on rough terrain
++        # Same mechanism, other axis: 15 % of moving envs get a pure strafe (vx = wz = 0) at
++        # 0.3-1.0 m/s, which is what `eval_spot_cmd.py` holds for 19 s and what stage-1b regressed
++        # on. Under uniform sampling a sustained pure strafe is effectively off-distribution.
++        self.commands.base_velocity = spot_mdp.SpotStructuredVelocityCommandCfg(
++            asset_name="robot",
++            resampling_time_range=(10.0, 10.0),
++            rel_standing_envs=0.25,  # unchanged from stage-1b
++            rel_heading_envs=0.0,
++            heading_command=False,
++            debug_vis=True,
++            ranges=spot_mdp.SpotStructuredVelocityCommandCfg.Ranges(
++                lin_vel_x=(-1.5, 1.5),  # symmetric, unchanged from stage-1b
++                lin_vel_y=(-1.0, 1.0),
++                ang_vel_z=(-1.5, 1.5),
++            ),
++            rel_straight_envs=0.20,
++            straight_speed_range=(0.3, 1.5),
++            rel_lateral_envs=0.15,
++            lateral_speed_range=(0.3, 1.0),
++        )
++
++        # Stage-1b restarted the curriculum at level 2 and only reached 2.26 in 500 iterations,
++        # against stage-1's 5.04. Start the spread at 0-5 instead of 0-2 so the run begins near
++        # stage-1's terrain difficulty rather than spending its budget re-climbing to it.
++        self.scene.terrain.max_init_terrain_level = 5
++
++        # ----------------------------------------------------------------- 3. smoothness
++        # Magnitudes are set against the *measured* stage-1b episode-reward breakdown (final
++        # iteration 2297), not guessed:
++        #   base_linear_velocity +6.83   base_angular_velocity +7.20   gait +3.56   air_time +2.92
++        #   action_smoothness    -3.58   joint_pos -1.16   base_motion -0.29   joint_vel -0.08
++        #
++        # action_smoothness is already the dominant penalty at weight -2.5. Doubling it to -5.0
++        # would put it at roughly -7.2, i.e. level with the entire linear-tracking reward — and
++        # that reward is simultaneously being *reduced* by the sharper std above (a policy tracking
++        # as well as stage-1b scores ~5.8 instead of 6.83 under std = 0.5). Stacking both would
++        # invite the policy to buy stillness with tracking error, which fails the retention and
++        # per-axis gates. -4.0 is a 60 % stronger action-rate gradient while leaving the tracking
++        # terms clearly dominant.
++        self.rewards.action_smoothness.weight = -4.0
++
++        # Joint acceleration doubles as briefed; it is a small term (-0.07) so there is headroom.
++        self.rewards.joint_acc.weight = -5.0e-4
++
++        # Joint velocity was only ever penalised on the eight hip joints. Extend it to all twelve
++        # (the knees are the fastest joints and were entirely unpenalised) and triple the weight:
++        # at -0.08 it is one of the smallest terms in the set, so this lands around -0.5, third
++        # behind action_smoothness and joint_pos rather than competing with them.
++        self.rewards.joint_vel.weight = -3.0e-2
++        self.rewards.joint_vel.params["asset_cfg"] = SceneEntityCfg("robot", joint_names=".*")
++
++        # THE body-oscillation instrument. `base_motion_penalty` is
++        # `0.8*vz^2 + 0.2*sum|omega_roll,pitch|` — it penalises the roll/pitch *rate* and the
++        # vertical bounce, i.e. the 7-9 deg oscillation itself, and is exactly zero for a body that
++        # sits still at a tilt. Doubling it from -2.0 (-0.29 measured) costs ~-0.6.
++        self.rewards.base_motion.weight = -4.0
++
++        # Deliberately NOT a flat_orientation_l2 push back to the shipped -3.0. `base_orientation`
++        # penalises |projected_gravity_xy|, i.e. static tilt, and on a 0.4 rad ramp a correctly
++        # slope-aligned body scores sin(0.4) = 0.39 — at -3.0 that directly opposes the pitch a
++        # climb requires, which is why stage-1 lowered it to -1.0 in the first place. -1.5 is a mild
++        # symmetric pull towards level that also nudges the constant +4.4 deg standing roll, without
++        # re-breaking ramp climbing. The oscillation is a rate phenomenon; base_motion above owns it.
++        self.rewards.base_orientation.weight = -1.5
++
++        # ----------------------------------------------------------------- unchanged, on purpose
++        # Command-only reward gates (air_time, gait, joint_pos), stand_still -3.0,
++        # rel_standing_envs 0.25, tracking weights 8.0, gait 5.0, the terrain mix, physics,
++        # actuators and the blind 48-dim observation are all inherited from stage-1b untouched.
++
++
++@configclass
++class SpotRoughStage1cEnvCfg_PLAY(SpotRoughStage1cEnvCfg):
++    """Play/eval variant of stage-1c."""
++
++    def __post_init__(self) -> None:
++        super().__post_init__()
++        self.scene.num_envs = 50
++        self.scene.env_spacing = 2.5
++        self.scene.terrain.max_init_terrain_level = None
++        if self.scene.terrain.terrain_generator is not None:
++            self.scene.terrain.terrain_generator.num_rows = 5
++            self.scene.terrain.terrain_generator.num_cols = 5
++            self.scene.terrain.terrain_generator.curriculum = False
++        self.observations.policy.enable_corruption = False
++        self.events.base_external_force_torque = None
++        self.events.push_robot = None
++
++
++##
++# Stage 1d — levelness: keep the body parallel to the ground it is standing on
++##
++
++# ordered (front-left, front-right, hind-left, hind-right): the terrain-relative attitude rewards
++# take the cross product of the fl->hr and fr->hl DIAGONALS, so the order is load-bearing and
++# `preserve_order` must stay True. A regex like ".*_foot" would resolve in articulation order.
++SPOT_FEET_ORDERED_CFG = SceneEntityCfg(
++    "robot", body_names=["fl_foot", "fr_foot", "hl_foot", "hr_foot"], preserve_order=True
++)
++
++
++@configclass
++class SpotRoughStage1dEnvCfg(SpotRoughStage1cEnvCfg):
++    """Stage-1d: make the body sit parallel to the local ground, and remove the left/right bias.
++
++    Teleoperating the stage-1c policy on `ramp_world` the user reports a robot that walks well and
++    is very stable, but is "a little tilted in the roll axis" a lot of the time. The measurements
++    agree: stage-1c stands +3.05/+3.20 deg in roll and -3.65/-3.45 deg in pitch (rough/flat), and
++    peaks at 8-12 deg of roll on rough driving holds against the stock flat policy's ~2 deg.
++
++    Two levers, aimed at the symptom and at the cause.
++
++    **Symptom — the wrong reference frame.** Stage-1c's only attitude term, `base_orientation`,
++    measures tilt against world level, which is the wrong target on a ramp; that is why it could
++    never be given real weight (see `mdp/rewards.py`, the stage-1d note). Stage-1d adds a penalty on
++    tilt measured against the **local support surface**, estimated from the four foot positions. On
++    flat ground it is identical to the world-level term; on a ramp a correctly slope-aligned body
++    scores zero. It can therefore carry the weight the world-level term never could.
++
++    **Cause — an unstated symmetry.** Nothing in stages 1-1c ever told PPO that Spot is left/right
++    symmetric, so it was free to learn a different controller per side. The leftward veer, the
++    positive standing roll and the rough left hold surviving 50/64 against the right hold's 62/64
++    are all signed left/right defects and are most plausibly one defect. Stage-1d turns on rsl_rl's
++    symmetry data augmentation (see `mdp/symmetry.py` and `SpotRoughStage1dPPORunnerCfg`), which
++    presents every transition mirrored as well as original.
++
++    Inherited untouched: the **command-only reward gates**, the structured command sampling, the
++    sharpened tracking kernels, the terrain mix, physics, actuators, and the **blind 48-dim
++    observation**. Deployment stays a policy-file swap; `spot_env.yaml` is unchanged.
++    """
++
++    def __post_init__(self):
++        super().__post_init__()
++
++        # ------------------------------------------------- 1. parallel to the ground, always
++        # Weight chosen against the measured stage-1c episode-reward breakdown, where the whole
++        # penalty set runs action_smoothness -4.60, joint_pos -1.16, base_motion -0.52, joint_vel
++        # -0.21, base_orientation -0.15, against tracking rewards of +6.11 and +7.10.
++        #
++        # The raw quantity here is the sine of the deviation angle, so stage-1c's behaviour scores
++        # roughly 0.05-0.09 and -8.0 lands the term near -0.5: second only to action_smoothness and
++        # joint_pos among the penalties, and still an order of magnitude below either tracking term,
++        # which is the margin that stops the policy buying levelness with tracking error.
++        self.rewards.terrain_orientation = RewardTermCfg(
++            func=spot_mdp.terrain_relative_orientation_penalty,
++            weight=-8.0,
++            params={"asset_cfg": SPOT_FEET_ORDERED_CFG},
++        )
++
++        # ------------------------------------------------- 2. dead level while standing
++        # Standing has no command to track and no swing legs to place, so there is no excuse for the
++        # residual 4.7 deg. This stacks on top of the always-on term for the 25 % of envs under a
++        # zero command and costs a driving env exactly nothing. Command-gated, never velocity-gated.
++        self.rewards.terrain_orientation_standing = RewardTermCfg(
++            func=spot_mdp.terrain_relative_orientation_standing_penalty,
++            weight=-10.0,
++            params={"asset_cfg": SPOT_FEET_ORDERED_CFG, "command_threshold": 0.05},
++        )
++
++        # ------------------------------------------------- 3. retire most of the world-level term
++        # `base_orientation` is now the redundant and slope-hostile half of the pair: everything it
++        # legitimately buys, the terrain-relative term buys without the ramp cost. Dropping it to
++        # -0.5 (from stage-1c's -1.5) keeps a weak world-level anchor — useful on the box and stair
++        # tiles, where the four-foot plane is a poorer estimate of a walkable surface — while
++        # removing most of the force that opposes pitching into a climb.
++        self.rewards.base_orientation.weight = -0.5
++
++        # ------------------------------------------------- unchanged, on purpose
++        # `base_motion` stays at -4.0. It is the roll/pitch *rate* instrument and it demonstrably
++        # worked in stage-1c (raw body oscillation -12 %, roll sd down on all six driving holds).
++        # Raising it further would compete with the two attitude terms added above for the same
++        # budget and invites the "buy stillness with tracking error" failure the stage-1c report
++        # argued against; the residual complaint is a static bias, which is a position phenomenon,
++        # and the terms above are the ones that own it.
++
++
++@configclass
++class SpotRoughStage1dEnvCfg_PLAY(SpotRoughStage1dEnvCfg):
++    """Play/eval variant of stage-1d."""
++
++    def __post_init__(self) -> None:
++        super().__post_init__()
++        self.scene.num_envs = 50
++        self.scene.env_spacing = 2.5
++        self.scene.terrain.max_init_terrain_level = None
++        if self.scene.terrain.terrain_generator is not None:
++            self.scene.terrain.terrain_generator.num_rows = 5
++            self.scene.terrain.terrain_generator.num_cols = 5
++            self.scene.terrain.terrain_generator.curriculum = False
++        self.observations.policy.enable_corruption = False
++        self.events.base_external_force_torque = None
++        self.events.push_robot = None
