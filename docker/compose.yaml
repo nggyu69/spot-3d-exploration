@@ -1,0 +1,182 @@
+# spot-3d-exploration -- Isaac Sim 6.1 + ROS 2 Humble stack, and the real-Spot variant.
+#
+# STATUS: written and statically checked against the original environment on 2026-10-16.
+# Never built or run. Expect to fix small issues on first use. See docker/README.md.
+#
+# All paths are relative to this file (docker/), so ../ is the repo root. Run from the repo root:
+#   docker compose -f docker/compose.yaml build stack
+#   docker compose -f docker/compose.yaml --profile sim up -d         # isaac + stack
+#   docker compose -f docker/compose.yaml --profile real up -d        # stack-real only
+#
+# Profiles keep the sim and the real stack from ever starting together: both use host
+# networking and ROS_DOMAIN_ID 0, so they would see each other's topics.
+#
+# FastDDS: every container has a private /dev/shm, and FastDDS' shared-memory transport silently
+# delivers NOTHING between containers (not even /clock). So every participant in the sim path
+# (isaac + stack) uses the UDP-only profile. stack-real is the exception, see its comment.
+
+name: spot-3d-exploration
+
+x-gpu: &gpu
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  # ---- Isaac Sim 6.1 + the Spot sim driver -------------------------------------------------
+  # Mirrors isaac_sim/run_isaac_stack_v6.sh: the public image (rootless, its default user
+  # isaac-sim = UID 1234), host network, GPU, X11, writable caches, every file of
+  # isaac_sim/assets/ mounted read-only at /isaac-sim/<name>, the driver + its policy module
+  # mounted read-only, Humble ROS libs bundled with Isaac, UDP-only FastDDS.
+  # The cache and log host dirs must exist and be world-writable BEFORE the first `up`
+  # (the image runs as UID 1234); docker/README.md has the one-time mkdir/chmod.
+  # Sim log: logs/isaac/spot_stack_<UTC timestamp>.log (not `docker compose logs`).
+  isaac:
+    <<: *gpu
+    profiles: [sim]
+    image: nvcr.io/nvidia/isaac-sim:6.1.0
+    network_mode: host
+    init: true
+    stop_grace_period: 20s
+    entrypoint: ["bash", "-c"]
+    command:
+      - 'cd /isaac-sim && LOG_NAME="$${LOG_NAME:-spot_stack_$$(date +%Y%m%d_%H%M%S).log}" && exec /isaac-sim/python.sh "/isaac-sim/$${DRIVER}" > "/isaac-sim/stack_logs/$${LOG_NAME}" 2>&1 < /dev/null'
+    environment:
+      ACCEPT_EULA: "Y"
+      PRIVACY_CONSENT: "Y"
+      DISPLAY: ${DISPLAY:-:1}
+      # 6.1's python.sh only adds its bundled ROS libs when ROS_DISTRO is unset (and then picks
+      # jazzy); the stack is Humble, so set the distro and the humble lib dir explicitly.
+      ROS_DISTRO: humble
+      LD_LIBRARY_PATH: /isaac-sim/exts/isaacsim.ros2.core/humble/lib
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      FASTRTPS_DEFAULT_PROFILES_FILE: /isaac-sim/fastdds_udp_only.xml
+      DRIVER: spot_lidar_ros2_v6.py
+      LOG_NAME: ${LOG_NAME:-}
+      # sim knobs, same names and defaults as run_isaac_stack_v6.sh (set them in the shell)
+      SPOT_POLICY_PT: ${SPOT_POLICY_PT:-/isaac-sim/policy_stage1d.pt}
+      SPOT_ENV_USD: ${SPOT_ENV_USD:-/isaac-sim/ramp_world.usd}
+      SPOT_HEADLESS: ${SPOT_HEADLESS:-0}
+      SPOT_LIDAR_CONFIG: ${SPOT_LIDAR_CONFIG:-Velodyne_VLP16}
+      SPOT_DEPTH_CAMS: ${SPOT_DEPTH_CAMS:-1}
+      SPOT_DEPTH_RES: ${SPOT_DEPTH_RES:-}
+      SPOT_DEPTH_SKIP: ${SPOT_DEPTH_SKIP:-}
+      SPOT_DEPTH_HFOV: ${SPOT_DEPTH_HFOV:-}
+      SPOT_DEPTH_NS: ${SPOT_DEPTH_NS:-}
+      SPOT_SPAWN_XYZ: ${SPOT_SPAWN_XYZ:-}
+      SPOT_SPAWN_YAW: ${SPOT_SPAWN_YAW:-0.0}
+      SPOT_ACTION_EMA: ${SPOT_ACTION_EMA:-}
+      SPOT_MAX_FRAMES: ${SPOT_MAX_FRAMES:-0}
+      SPOT_ODOM_VEL_ALPHA: ${SPOT_ODOM_VEL_ALPHA:-0.3}
+      SPOT_CAM_EYE: ${SPOT_CAM_EYE:-}
+      SPOT_ASSETS_ROOT: ${SPOT_ASSETS_ROOT:-}
+    volumes:
+      # persistent shader/kit caches -- same default location as run_isaac_stack_v6.sh
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/main:/isaac-sim/.cache:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/ov:/isaac-sim/.cache/ov:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/glcache:/isaac-sim/.cache/nvidia/GLCache:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/pip:/isaac-sim/.cache/pip:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/computecache:/isaac-sim/.nv/ComputeCache:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/cache/kit:/isaac-sim/kit/cache:rw
+      - ${ISAAC_CACHE_DIR:-~/.cache/spot-3d-exploration/isaac-sim-6}/logs:/isaac-sim/.nvidia-omniverse/logs:rw
+      - ../logs/isaac:/isaac-sim/stack_logs:rw
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      # isaac_sim/assets/* (the script globs the folder; compose needs the files listed --
+      # add a line here when a file is added there)
+      - ../isaac_sim/assets/dune_small_ztrue.json:/isaac-sim/dune_small_ztrue.json:ro
+      - ../isaac_sim/assets/dune_small_ztrue.npy:/isaac-sim/dune_small_ztrue.npy:ro
+      - ../isaac_sim/assets/dune_world.usd:/isaac-sim/dune_world.usd:ro
+      - ../isaac_sim/assets/dune_world_small.usd:/isaac-sim/dune_world_small.usd:ro
+      - ../isaac_sim/assets/dune_ztrue.npy:/isaac-sim/dune_ztrue.npy:ro
+      - ../isaac_sim/assets/fastdds_udp_only.xml:/isaac-sim/fastdds_udp_only.xml:ro
+      - ../isaac_sim/assets/policy_stage1c.pt:/isaac-sim/policy_stage1c.pt:ro
+      - ../isaac_sim/assets/policy_stage1d.pt:/isaac-sim/policy_stage1d.pt:ro
+      - ../isaac_sim/assets/ramp_world.usd:/isaac-sim/ramp_world.usd:ro
+      - ../isaac_sim/assets/Velodyne_VLP16.json:/isaac-sim/Velodyne_VLP16.json:ro
+      - ../isaac_sim/assets/Velodyne_VLP16.usd:/isaac-sim/Velodyne_VLP16.usd:ro
+      - ../isaac_sim/assets/Velodyne_VLP16_v6.usda:/isaac-sim/Velodyne_VLP16_v6.usda:ro
+      # the sim driver and the policy module it imports
+      - ../isaac_sim/spot_lidar_ros2_v6.py:/isaac-sim/spot_lidar_ros2_v6.py:ro
+      - ../isaac_sim/spot_policy_v51.py:/isaac-sim/spot_policy_v51.py:ro
+
+  # ---- ROS 2 Humble stack, simulation mode ---------------------------------------------------
+  # mapper (nvblox, GPU) + nav chain + explorer + RViz. Idles on `sleep infinity`; every launcher
+  # is started with `docker compose exec stack bash /root/<launcher>` (docker/README.md).
+  # The launchers pass use_sim_time:=true themselves; USE_SIM_TIME is the env knob the mapper
+  # wrapper and the nav python nodes read.
+  stack:
+    <<: *gpu
+    profiles: [sim]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        BUILD_JOBS: ${BUILD_JOBS:-4}
+        NVBLOX_CUDA_ARCHS: ${NVBLOX_CUDA_ARCHS:-75;86;89;120}
+    image: spot-3d-exploration/stack:latest
+    network_mode: host
+    init: true
+    environment:
+      DISPLAY: ${DISPLAY:-:1}
+      QT_X11_NO_MITSHM: "1"
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      FASTRTPS_DEFAULT_PROFILES_FILE: /root/fastdds_udp_only.xml
+      USE_SIM_TIME: "true"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ../logs/stack/nav2x_logs:/root/nav2x_logs
+      - ../logs/stack/nvblox_mesh:/root/nvblox_mesh
+
+  # ---- ROS 2 Humble stack, real-robot mode ---------------------------------------------------
+  # Same image, run beside the real Spot: Spot driver + RTAB-Map + mapper + nav chain + explorer
+  # + RViz all live in THIS one container (docs/REAL_ROBOT.md).
+  # Credentials: SPOT_IP, BOSDYN_CLIENT_USERNAME, BOSDYN_CLIENT_PASSWORD from ../.env (copy
+  # ../.env.example). Optional in the file so the sim profile works without a .env; the driver
+  # cannot log in without it.
+  # FastDDS: the real launchers default to the shared-memory large-message profile
+  # (fastdds_largemsg.xml: SHM + UDP, 128 MB segment), because full-density clouds and depth
+  # images lose most fragments over UDP loopback. That only works when every participant shares
+  # one /dev/shm, which is true here (one container) and was true in the validated container
+  # (it bind-mounted the host /dev). ipc: host gives this container the host's IPC namespace
+  # and /dev/shm, so host-side ros2 tools also get working shared memory, and the 128 MB segment
+  # does not hit Docker's 64 MB default /dev/shm. No other container joins the real graph.
+  stack-real:
+    <<: *gpu
+    profiles: [real]
+    image: spot-3d-exploration/stack:latest
+    pull_policy: never
+    network_mode: host
+    ipc: host
+    init: true
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      DISPLAY: ${DISPLAY:-:1}
+      QT_X11_NO_MITSHM: "1"
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+      RMW_IMPLEMENTATION: rmw_fastrtps_cpp
+      FASTRTPS_DEFAULT_PROFILES_FILE: /root/fastdds_largemsg.xml
+      USE_SIM_TIME: "false"
+      # Real topic/frame names (docs/REAL_ROBOT.md). These equal the defaults of every real
+      # launcher and nav2r_* node that reads them; set here so a robot with other names needs
+      # only an override. The depth-camera list is NOT set here: run_map_real.sh and
+      # nav2r_cloud_merge.py each carry their own default (/spot/depth_registered/<cam>/image).
+      MAP_FRAME: map
+      ODOM_FRAME: spot/odom
+      BASE_FRAME: spot/body
+      ODOM_TOPIC: /spot/odometry
+      CMD_OUT_TOPIC: /spot/cmd_vel
+      CLOUD_TOPIC: /velodyne_points
+      SCAN_TOPIC: /scan
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ../logs/stack-real/nav2x_logs:/root/nav2x_logs
+      - ../logs/stack-real/nvblox_mesh:/root/nvblox_mesh
+      - ../logs/stack-real/wgf_logs:/root/wgf_logs

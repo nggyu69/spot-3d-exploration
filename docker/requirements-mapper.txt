@@ -1,0 +1,120 @@
+# Mapper venv (/root/nvblox_venv) -- runs stack/mapper/nvblox_live_v2.py (and nvblox_live.py).
+# Pinned to the versions in the validated spot_container venv (2026-10-16): every pin below
+# equals `/root/nvblox_venv/bin/pip freeze` there exactly (97 of its 120 lines; the other 23
+# are left out on purpose, listed next).
+# nvblox_torch itself is NOT listed: it is compiled from source in docker/Dockerfile
+# (stage nvblox-build) against exactly this torch and installed with --no-deps.
+# In the validated venv but deliberately left out: nvblox_torch's unused declared deps
+# (torchvision, timm + huggingface-hub/safetensors/..., einops, transforms3d, imageio, nvtx),
+# and build tools (cmake lives in its own build-stage venv; ninja, pybind11 were unused:
+# the build used Unix Makefiles and torch's bundled pybind11). pip/setuptools/wheel are
+# upgraded to the validated 26.1.2/82.0.1/0.47.0 by the Dockerfile before this file.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+# ---- imported directly by nvblox_live_v2.py / nvblox_torch.{mapper,sensor,constants} ----
+torch==2.9.1+cu128
+numpy==1.26.4
+scipy==1.15.3
+opencv-python==4.11.0.86
+matplotlib==3.10.9
+# The same full open3d as the validated venv (448 MB wheel, 1.1 GB installed). The mapper and
+# nvblox_torch.mesh only use o3d.geometry.TriangleMesh, o3d.utility.Vector*,
+# o3d.io.write_triangle_mesh (.ply export). Its pybind module needs libGL, libX11, libudev and
+# libgomp from the system (apt, stack stage of the Dockerfile).
+open3d==0.19.0
+
+# ---- transitive deps of the above, pinned to the same venv ----
+# torch (cu128 runtime libraries come as pip wheels; no system CUDA needed for torch)
+filelock==3.29.0
+fsspec==2026.4.0
+jinja2==3.1.6
+markupsafe==3.0.3
+networkx==3.4.2
+sympy==1.14.0
+mpmath==1.3.0
+triton==3.5.1
+typing-extensions==4.15.0
+nvidia-cublas-cu12==12.8.4.1
+nvidia-cuda-cupti-cu12==12.8.90
+nvidia-cuda-nvrtc-cu12==12.8.93
+nvidia-cuda-runtime-cu12==12.8.90
+nvidia-cudnn-cu12==9.10.2.21
+nvidia-cufft-cu12==11.3.3.83
+nvidia-cufile-cu12==1.13.1.3
+nvidia-curand-cu12==10.3.9.90
+nvidia-cusolver-cu12==11.7.3.90
+nvidia-cusparse-cu12==12.5.8.93
+nvidia-cusparselt-cu12==0.7.1
+nvidia-nccl-cu12==2.27.5
+nvidia-nvjitlink-cu12==12.8.93
+nvidia-nvshmem-cu12==3.3.20
+nvidia-nvtx-cu12==12.8.90
+# matplotlib
+contourpy==1.3.2
+cycler==0.12.1
+fonttools==4.63.0
+kiwisolver==1.5.0
+packaging==26.2
+pillow==12.2.0
+pyparsing==3.3.2
+python-dateutil==2.9.0.post0
+six==1.17.0
+# open3d (imports these eagerly at `import open3d`)
+addict==2.4.0
+configargparse==1.7.5
+dash==4.2.0
+flask==3.1.3
+werkzeug==3.1.8
+itsdangerous==2.2.0
+click==8.4.1
+blinker==1.9.0
+importlib-metadata==9.0.0
+zipp==4.1.0
+janus==2.0.0
+nest-asyncio==1.6.0
+plotly==6.8.0
+narwhals==2.22.1
+requests==2.34.2
+certifi==2026.6.17
+charset-normalizer==3.4.7
+idna==3.18
+urllib3==2.7.0
+retrying==1.4.2
+ipywidgets==8.1.8
+comm==0.2.3
+ipython==8.39.0
+asttokens==3.0.1
+decorator==5.3.1
+exceptiongroup==1.3.1
+executing==2.2.1
+jedi==0.20.0
+parso==0.8.7
+matplotlib-inline==0.2.2
+pexpect==4.9.0
+ptyprocess==0.7.0
+prompt-toolkit==3.0.52
+wcwidth==0.8.1
+pure-eval==0.2.3
+pygments==2.20.0
+stack-data==0.6.3
+traitlets==5.15.1
+jupyterlab-widgets==3.0.16
+widgetsnbextension==4.0.15
+nbformat==5.10.4
+fastjsonschema==2.21.2
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==0.30.0
+attrs==26.1.0
+jupyter-core==5.9.1
+platformdirs==4.10.0
+pandas==2.3.3
+pytz==2026.2
+tzdata==2026.2
+pyquaternion==0.9.9
+pyyaml==6.0.3
+scikit-learn==1.7.2
+joblib==1.5.3
+threadpoolctl==3.6.0
+tqdm==4.68.3

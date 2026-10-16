@@ -1,0 +1,39 @@
+# System-python (/usr/bin/python3) packages for the Spot ROS 2 driver (spot_ros2 / spot_wrapper),
+# real-robot path only. Pinned to the validated spot_container (2026-10-16), Boston Dynamics SDK 5.0.1.
+# Deliberately NOT installed from spot_wrapper/requirements.txt: open3d==0.18.0 (only used by the
+# arm hand-camera depth publisher), image, pytest*, opencv-python. Note on cv2: the validated
+# container imported pip opencv-python 4.11.0.86; this image uses apt python3-opencv 4.5.4 (a
+# dependency of ros-humble-cv-bridge). The driver only uses basic cv2 image calls.
+bosdyn-api==5.0.1
+bosdyn-client==5.0.1
+bosdyn-core==5.0.1
+bosdyn-mission==5.0.1
+bosdyn-choreography-client==5.0.1
+bosdyn-choreography-protos==5.0.1
+grpcio==1.59.3
+protobuf==4.22.1
+inflection==0.5.1
+deprecated==1.2.18
+wrapt==1.17.3
+pyjwt==2.11.0
+pynmea2==1.19.0
+requests==2.32.5
+urllib3==2.6.3
+certifi==2026.1.4
+charset-normalizer==3.4.4
+# spot_ros2.py imports spot_wrapper.cam_wrapper at module level -> aiortc + PIL are needed.
+# PIL came from this pip pillow in the validated container (apt python3-pil was shadowed).
+pillow==12.1.0
+aiortc==1.14.0
+aioice==0.10.2
+av==16.1.0
+cryptography==46.0.4
+cffi==2.0.0
+pycparser==3.0
+dnspython==2.8.0
+ifaddr==0.2.0
+google-crc32c==1.8.0
+pyee==13.0.0
+pylibsrtp==1.0.0
+pyopenssl==25.3.0
+typing-extensions==4.15.0
