@@ -1,0 +1,54 @@
+===== expsmall3
+  map_completion_sim: 252.1
+  unknown_final: 4604
+  latch_sim: 739.8
+  support_plateau_sim: 252.1
+  latch_minus_plateau: 487.7
+  support_final: 13108
+  walkable_final: 12374
+  free: 53243
+  occ: 10778
+  frontier_final: 1
+  path_m: 61.57
+  t_sim_end: 1122.1
+  goals: {'ACCEPTED': 27, 'ARRIVED': 16, 'ABORT': 16, 'FAILED': 1, 'OTHER': 0}
+  unique_goals: 27
+  wp_explorer: 301
+  gate: in=301 fwd=286 dropped=15 latches=1 cleared=1 retries=0 latched=no
+  escape: {'STARTED': 2, 'ENDED': 2, 'other': 0}
+  goals_after_latch: 0
+  wp_after_latch: 0
+  validator: 301/301 fail=0 unverifiable=0
+  tf_errors: 0
+  tf_err_samples: []
+  stuck_events: 1
+  scan_timeouts: 0
+  error_lines: {'expsmall3.explore_gate.log': 1, 'expsmall3.metrics.log': 1, 'expsmall3map.nvblox.log': 2, 'expsmall3nav.cap_floor.log': 2, 'expsmall3nav.click_goal.log': 2, 'expsmall3nav.controller_server.log': 17, 'expsmall3nav.gait_bias.log': 1, 'expsmall3nav.goal_relay.log': 7, 'expsmall3nav.nav_safety.log': 1, 'expsmall3nav.stall_escape.log': 1}
+  fusion: {'note': 'wall-rate', 'arriving_per_wall_s': 32.4}
+===== expsmall4v6
+  map_completion_sim: 210.7
+  unknown_final: 4908
+  latch_sim: 660.0
+  support_plateau_sim: 180.7
+  latch_minus_plateau: 479.3
+  support_final: 12380
+  walkable_final: 11558
+  free: 51605
+  occ: 12112
+  frontier_final: 12
+  path_m: 40.88
+  t_sim_end: 870.7
+  goals: {'ACCEPTED': 23, 'ARRIVED': 18, 'ABORT': 0, 'FAILED': 0, 'OTHER': 0}
+  unique_goals: 23
+  wp_explorer: 187
+  gate: in=187 fwd=187 dropped=0 latches=0 cleared=0 retries=0 latched=no
+  escape: {'STARTED': 0, 'ENDED': 0, 'other': 0}
+  goals_after_latch: 0
+  wp_after_latch: 0
+  validator: 187/187 fail=0 unverifiable=0
+  tf_errors: 0
+  tf_err_samples: []
+  stuck_events: 0
+  scan_timeouts: 0
+  error_lines: {'expsmall4v6.explore_gate.log': 1, 'expsmall4v6.metrics.log': 1, 'expsmall4v6map.nvblox.log': 2, 'expsmall4v6nav.cap_floor.log': 2, 'expsmall4v6nav.click_goal.log': 2, 'expsmall4v6nav.gait_bias.log': 1, 'expsmall4v6nav.goal_relay.log': 2, 'expsmall4v6nav.stall_escape.log': 1}
+  fusion: {'note': 'wall-rate', 'arriving_per_wall_s': 49.7}
