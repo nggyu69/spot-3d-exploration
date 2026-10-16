@@ -54,13 +54,13 @@ Container Toolkit, an X display. After **every** driver or kernel update:
 ```bash
 # 0. images
 docker pull nvcr.io/nvidia/isaac-sim:6.1.0
-#    build + start the stack container: see docker/README.md (the docs call it "spot_container")
+#    build + start the stack container: docker/README.md §2-§4 (compose service "stack")
 
 # 1. sim (host)
 SPOT_ENV_USD=/isaac-sim/dune_world_small.usd isaac_sim/run_isaac_stack_v6.sh
 #    wait for "[odom] twist_ok=" in logs/isaac/spot_stack_*.log
 
-# 2-4. stack (inside spot_container), prefix ep1
+# 2-4. stack (inside the stack container: docker compose -f docker/compose.yaml exec stack bash), prefix ep1
 PREFIX=ep1map MAP_LIDAR=0 FRONTIER_PERIOD=1.0 CM_FREE_IF_KNOWN_FLOOR=true CM_H_MAX_K=1 \
   FR_SEAL_KNOWN_FLOOR=true FR_SEAL_DEPTH=1.0 FR_SEAL_V2=true FR_SEAL_INTERIOR_R=1.25 \
   FR_SEAL_RELIEF_MIN=0.15 FR_SEAL_RISE_TOL=0.10 FR_SEAL_RELIEF_R=2.00 bash /root/run_map_sim.sh

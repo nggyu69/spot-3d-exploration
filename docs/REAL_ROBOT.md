@@ -27,10 +27,13 @@ hardware findings), `docs/reports/sessions/2026-07-26_terrain-locomotion-stage1b
 Copy `.env.example` to `.env` (gitignored) and fill in `SPOT_IP`, `BOSDYN_CLIENT_USERNAME`,
 `BOSDYN_CLIENT_PASSWORD`. `spot_ros2` reads these from the environment and they take precedence
 over `spot_ros_config.yaml`, whose credential lines were removed for this repo. The real-robot
-compose service (`stack-real` in `docker/compose.yaml`) reads `.env` through `env_file`; see
-`docker/README.md` for the build and run commands. The commands below use `$SPOT_IP`, and call
-the stack container `spot_container` (its development name); substitute yours, or use
-`docker compose -f docker/compose.yaml exec stack-real ...`.
+compose service (`stack-real` in `docker/compose.yaml`) reads `.env` through `env_file`;
+`docker/README.md` §5 has this run order written as `docker compose` commands. The commands
+below use `$SPOT_IP` and are written as they ran during development, in a container named
+`spot_container`; the compose services have no fixed container name, so use
+`docker compose -f docker/compose.yaml exec stack-real <cmd>` instead of
+`docker exec spot_container <cmd>`. `stack-real` keeps the launchers' shared-memory FastDDS
+profile (`fastdds_largemsg.xml`), since every real-robot participant runs in that one container.
 
 > The Dockerfile was written and statically checked against the original environment but has
 > never been built (the authors' machine lacked disk space). Expect small fixes on first build.

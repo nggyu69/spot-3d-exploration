@@ -27,17 +27,21 @@ isaac_sim/smoke/run6.sh /isaac-sim/python.sh /work/hello6.py --headless
 ## 2. Start the stack container
 
 Build the ROS 2 Humble stack image and start it (host networking, GPU, X access) with the
-commands in `docker/README.md` (`docker/compose.yaml`, sim service `stack`).
+commands in `docker/README.md` §2-§4 (`docker/compose.yaml`, sim service `stack`). §4 there is
+this same run order written as `docker compose` commands.
 
 > The Dockerfile was written and statically checked against the original environment but has
 > never been built (the authors' machine lacked disk space). Expect small fixes on first build.
 
 Inside the container every stack file lives flat in `/root/` (the image copies `stack/*/`,
-`real_robot/stack/` and `tools/` there). These docs call the running stack container
-`spot_container`, the name it had during development: run every stack block below with
-`docker exec -i spot_container bash -s <<'EOF' ... EOF`, substituting your container name, or
-`docker compose -f docker/compose.yaml exec stack bash`. Pick a fresh episode prefix `<p>` per
-run (e.g. `ep1`); all logs land in `/root/nav2x_logs/<p>*.log`.
+`real_robot/stack/` and `tools/` there). The commands below are written as they ran during
+development, in a container named `spot_container` (`docker exec spot_container <cmd>`). The
+compose services have no fixed container name; use
+`docker compose -f docker/compose.yaml exec stack <cmd>` instead. The launchers source ROS
+themselves; for ad-hoc `ros2` commands in a non-interactive shell first run
+`source /opt/ros/humble/setup.bash; export ROS_DOMAIN_ID=0 FASTRTPS_DEFAULT_PROFILES_FILE=/root/fastdds_udp_only.xml`.
+Pick a fresh episode prefix `<p>` per run (e.g. `ep1`); logs land in `/root/nav2x_logs/<p>*.log`
+inside the container (`logs/stack/nav2x_logs/` on the host with the compose setup).
 
 ## 3. Launch order
 
