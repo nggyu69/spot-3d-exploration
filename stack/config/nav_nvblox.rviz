@@ -1,0 +1,134 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Fixed Frame: map
+    Frame Rate: 30
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 40
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Show Names: false
+      Marker Scale: 0.6
+    - Class: rviz_default_plugins/Map
+      Name: NvbloxMap2D
+      Enabled: true
+      Topic:
+        Value: /map
+        Durability Policy: Transient Local
+      Color Scheme: map
+      Alpha: 0.7
+    - Class: rviz_default_plugins/Map
+      Name: GlobalCostmap
+      Enabled: true
+      Topic:
+        Value: /global_costmap/costmap
+        Durability Policy: Transient Local
+      Color Scheme: costmap
+      Alpha: 0.35
+    - Class: rviz_default_plugins/Path
+      Name: Nav2Plan
+      Enabled: true
+      Topic:
+        Value: /plan
+      Color: 255; 255; 0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: RawLidar
+      Enabled: false
+      Topic:
+        Value: /velodyne_points
+        Reliability Policy: Best Effort
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: FlatColor
+      Color: 120; 120; 120
+    - Class: rviz_default_plugins/PointCloud2
+      Name: NvbloxMeshCloud
+      Enabled: true
+      Topic:
+        Value: /nvblox_live/mesh_cloud
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Style: Boxes
+      Size (m): 0.05
+      Color Transformer: RGB8
+    # --- exploration frontiers (observed-FREE voxels bordering UNKNOWN; intensity = gain 1..6) ---
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Frontiers
+      Enabled: true
+      Topic:
+        Value: /nvblox_live/frontier_voxels
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+      Style: Boxes
+      Size (m): 0.13
+      Color Transformer: Intensity
+      Channel Name: intensity
+      Use rainbow: true
+      Invert Rainbow: false
+      Min Intensity: 1
+      Max Intensity: 4
+      Autocompute Intensity Bounds: false
+    # --- optional: where nvblox_explorer WOULD send the robot (only if you run it observe-only) ---
+    - Class: rviz_default_plugins/Marker
+      Name: ExplorerTarget
+      Enabled: true
+      Topic:
+        Value: /nvblox_explorer/target_marker
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Marker
+      Name: NvbloxMesh
+      Enabled: false
+      Topic:
+        Value: /nvblox_live/mesh
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+    # --- CMU navigator planned paths ---
+    # localPlanner selected local path (nav_msgs/Path, published on /path)
+    - Class: rviz_default_plugins/Path
+      Name: LocalPath
+      Enabled: true
+      Topic:
+        Value: /path
+      Color: 0; 200; 255
+    # far_planner global path visualization (visualization_msgs/Marker, /viz_path_topic)
+    - Class: rviz_default_plugins/Marker
+      Name: FarGlobalPath
+      Enabled: true
+      Topic:
+        Value: /viz_path_topic
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    # --- goal-rejection markers (red; ~60 s lifetime) ---
+    - Class: rviz_default_plugins/Marker
+      Name: RejectedTargets
+      Enabled: true
+      Topic:
+        Value: /nvblox_explorer/rejected_marker
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/Marker
+      Name: RejectedGoals
+      Enabled: true
+      Topic:
+        Value: /cmu_nav_bridge/rejected_goal_marker
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 28
+      Pitch: 0.7
+      Yaw: 0.8
