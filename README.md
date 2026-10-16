@@ -54,7 +54,7 @@ Container Toolkit, an X display. After **every** driver or kernel update:
 ```bash
 # 0. images
 docker pull nvcr.io/nvidia/isaac-sim:6.1.0
-#    build + start the stack container "spot_container": see docker/README.md
+#    build + start the stack container: see docker/README.md (the docs call it "spot_container")
 
 # 1. sim (host)
 SPOT_ENV_USD=/isaac-sim/dune_world_small.usd isaac_sim/run_isaac_stack_v6.sh
@@ -73,6 +73,11 @@ isaac_sim/run_isaac_stack_v6.sh stop
 ```
 
 Step-by-step with the log lines to check, RViz, and expected results: `docs/SIM.md`.
+
+> **Stack image status:** the Dockerfile was written and statically checked against the original
+> environment but has never been built (the authors' machine lacked disk space). Expect small
+> fixes on first build. Commands: `docker/README.md`. The validated runs used the original
+> hand-built container, whose contents the Dockerfile reproduces.
 
 ## Quick start: real robot
 

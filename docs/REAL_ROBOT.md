@@ -26,8 +26,14 @@ hardware findings), `docs/reports/sessions/2026-07-26_terrain-locomotion-stage1b
 
 Copy `.env.example` to `.env` (gitignored) and fill in `SPOT_IP`, `BOSDYN_CLIENT_USERNAME`,
 `BOSDYN_CLIENT_PASSWORD`. `spot_ros2` reads these from the environment and they take precedence
-over `spot_ros_config.yaml`, whose credential lines were removed for this repo. Pass the file into
-the stack container (e.g. `--env-file .env`, see `docker/`). The commands below use `$SPOT_IP`.
+over `spot_ros_config.yaml`, whose credential lines were removed for this repo. The real-robot
+compose service (`stack-real` in `docker/compose.yaml`) reads `.env` through `env_file`; see
+`docker/README.md` for the build and run commands. The commands below use `$SPOT_IP`, and call
+the stack container `spot_container` (its development name); substitute yours, or use
+`docker compose -f docker/compose.yaml exec stack-real ...`.
+
+> The Dockerfile was written and statically checked against the original environment but has
+> never been built (the authors' machine lacked disk space). Expect small fixes on first build.
 
 ## Topology
 
@@ -180,7 +186,8 @@ docker exec spot_container bash -c "ps aux | grep -E 'nvblox|rtabmap|velodyne|co
   `37f99d22cf1ed5ae54b2ab6774d5b4015ffb9b5e` (submodules `ros_utilities` `dc8762c6`,
   `spot_description` `079c78d8`, `spot_wrapper` `c5d505c3`) plus
   `real_robot/spot_ros2/spot_ros2_local.patch` (logs rejected velocity commands; RViz template)
-  and `real_robot/spot_ros2/spot_ros_config.yaml`. The stack image applies these (`docker/`).
+  and `real_robot/spot_ros2/spot_ros_config.yaml`. The stack image applies these (`docker/`;
+  never built, see above).
 * `real_robot/ros_ws/src/spot_navigation`: provides `velodyne_bridge_composed.launch.py` and the
   FastDDS large-message profile the mapping launch needs. `spot_mapping` is only used by the
   `slam` odom branch. `spot_navigation` declares an `explore_lite` exec dependency

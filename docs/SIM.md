@@ -9,7 +9,7 @@ Source recipe: `docs/reports/RUN_ISAAC6_STACK.md`.
 | what | detail |
 |---|---|
 | OS | Linux x86_64. Developed on CachyOS (Arch), kernel 7.2. |
-| GPU | NVIDIA RTX. Developed on an RTX 5070 Ti (Blackwell, `sm_120`). The stack image builds nvblox for one CUDA architecture; see `docker/` for how to set yours. |
+| GPU | NVIDIA RTX. Developed on an RTX 5070 Ti (Blackwell, `sm_120`). The stack image compiles nvblox for a list of CUDA architectures; check that yours is in it (`docker/`). |
 | NVIDIA driver | **>= 595 works with Isaac Sim 6.1** (validated on 610.57.04). Isaac Sim 5.1 does NOT start on drivers >= 595 (RTX `librtx.scenedb` SIGSEGV at startup, a known 5.1 incompatibility), which is why the sim moved to 6.1. |
 | Docker | Docker Engine + NVIDIA Container Toolkit, `--gpus all` working. |
 | CDI | Docker resolves `--gpus` through CDI, and `/etc/cdi/nvidia.yaml` pins device majors that can change. **After every NVIDIA driver or kernel update run** `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml` and restart the containers. Symptom when stale: `CUDA error 999` / "Failed to create any GPU devices" in the containers while `nvidia-smi` still works. |
@@ -26,13 +26,18 @@ isaac_sim/smoke/run6.sh /isaac-sim/python.sh /work/hello6.py --headless
 
 ## 2. Start the stack container
 
-Build the ROS 2 Humble stack image and start it as `spot_container` with host networking, GPU
-and X access, following `docker/README.md`. Inside it, every stack file lives flat in `/root/`
-(the image copies `stack/*/`, `real_robot/stack/` and `tools/` there).
+Build the ROS 2 Humble stack image and start it (host networking, GPU, X access) with the
+commands in `docker/README.md` (`docker/compose.yaml`, sim service `stack`).
 
-Run every stack block below with `docker exec -i spot_container bash -s <<'EOF' ... EOF` (or an
-interactive shell). Pick a fresh episode prefix `<p>` per run (e.g. `ep1`); all logs land in
-`/root/nav2x_logs/<p>*.log`.
+> The Dockerfile was written and statically checked against the original environment but has
+> never been built (the authors' machine lacked disk space). Expect small fixes on first build.
+
+Inside the container every stack file lives flat in `/root/` (the image copies `stack/*/`,
+`real_robot/stack/` and `tools/` there). These docs call the running stack container
+`spot_container`, the name it had during development: run every stack block below with
+`docker exec -i spot_container bash -s <<'EOF' ... EOF`, substituting your container name, or
+`docker compose -f docker/compose.yaml exec stack bash`. Pick a fresh episode prefix `<p>` per
+run (e.g. `ep1`); all logs land in `/root/nav2x_logs/<p>*.log`.
 
 ## 3. Launch order
 

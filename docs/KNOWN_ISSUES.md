@@ -88,8 +88,13 @@ Section numbers refer to `docs/reports/isaac_stack_integration_plan.md` unless n
 * **Stale CDI spec after driver/kernel updates** -> `CUDA error 999` in containers while
   `nvidia-smi` works. Fix: `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`, restart
   the containers.
-* **nvblox is compiled for one GPU architecture** (`sm_120`, Blackwell, on the development
-  machine). Another GPU needs the matching `CMAKE_CUDA_ARCHITECTURES` at image build (`docker/`).
+* **The stack Dockerfile has never been built.** It was written and statically checked against
+  the original environment, but the authors' machine lacked disk space for a build. Expect small
+  fixes on first build (`docker/README.md`). Every validated run used the original hand-built
+  container (`nggyu69/spot_image:cuvslam-wip` plus a writable layer).
+* **nvblox is compiled for specific GPU architectures.** The development machine's original build
+  targeted only `sm_120` (Blackwell). Check that the image build's CUDA architecture list includes
+  your GPU (`docker/`).
 * Sim runs slower than wall clock (real-time factor ~0.58 on 6.1, ~0.4 on 5.1): size wall-clock
   timeouts at ~2-3x the sim budget.
 * A fresh publisher on `/clicked_point` must wait for a subscriber before publishing or the goal
