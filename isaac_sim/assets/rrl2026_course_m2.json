@@ -1,0 +1,401 @@
+{
+ "world": "rrl2026_course",
+ "version": 1,
+ "maze_seed": 2,
+ "frame": "hall: x east, y north, origin hall SW floor corner, z=0 floor top",
+ "hall": {
+  "xmin": 0.0,
+  "xmax": 39.08,
+  "ymin": 0.0,
+  "ymax": 36.05,
+  "wall_h": 3.2
+ },
+ "spawn": {
+  "xyz": [
+   29.0,
+   12.0,
+   0.0
+  ],
+  "yaw": 0.0,
+  "launcher_spawn_z": 0.7
+ },
+ "elements": {
+  "ShiftyGravel": {
+   "bbox": [
+    19.666,
+    25.359,
+    0.904,
+    4.714
+   ],
+   "top_z": 2.77,
+   "end_zones": [
+    [
+     20.777,
+     3.215,
+     0.157,
+     0.0
+    ],
+    [
+     24.659,
+     1.951,
+     0.154,
+     -3.1416
+    ]
+   ],
+   "notes": "opposing 15 deg slopes; gravel boxes (static rough mesh ~0.057 m over floor top, X-rails on slopes); 4 pinch points, 2 negotiate brackets; rolling gantry belay"
+  },
+  "DiagonalKRails": {
+   "bbox": [
+    25.865,
+    31.146,
+    1.223,
+    4.669
+   ],
+   "top_z": 1.527,
+   "end_zones": [
+    [
+     26.564,
+     3.17,
+     0.203,
+     0.0
+    ],
+    [
+     30.446,
+     1.906,
+     0.198,
+     -3.1416
+    ]
+   ],
+   "notes": "opposing 15 deg slopes; 10x10 cm diagonal K-rails (one layer); 4 pinch points, 2 negotiate brackets"
+  },
+  "HalfCubicStepfields": {
+   "bbox": [
+    31.652,
+    36.933,
+    1.178,
+    4.624
+   ],
+   "top_z": 1.527,
+   "end_zones": [
+    [
+     32.351,
+     3.125,
+     0.413,
+     0.0
+    ],
+    [
+     36.233,
+     1.861,
+     0.408,
+     -3.1416
+    ]
+   ],
+   "notes": "opposing 15 deg slopes; 0.297 m steps at +0.171/+0.324 m over a 0.025 m base in diagonal ridges; 4 pinch points, 2 negotiate brackets"
+  },
+  "PitchRollRamps": {
+   "bbox": [
+    33.47,
+    36.915,
+    4.285,
+    9.566
+   ],
+   "top_z": 1.527,
+   "end_zones": [
+    [
+     34.968,
+     8.866,
+     0.266,
+     -1.5708
+    ],
+    [
+     36.232,
+     4.984,
+     0.261,
+     1.5708
+    ]
+   ],
+   "notes": "opposing 15 deg slopes; 32 ramps 15 deg (peak 0.166 m) in clockwise pinwheels, 53 cm slip disks (static); 4 pinch points, 2 negotiate brackets"
+  },
+  "CenterInAlleys": {
+   "bbox": [
+    33.55,
+    36.878,
+    10.089,
+    14.998
+   ],
+   "top_z": 1.476,
+   "end_zones": [
+    [
+     35.011,
+     14.35,
+     0.101,
+     -1.5708
+    ],
+    [
+     36.169,
+     10.727,
+     0.542,
+     1.5708
+    ]
+   ],
+   "notes": "2 flat floors (door end) + 2 floors rising 15 deg to the far end; 3 dividers with 0.6 m doorway panels, openings 0.63 / 0.72 / 0.79 m alternating sides"
+  },
+  "PalletsAndPipes": {
+   "bbox": [
+    33.441,
+    37.062,
+    15.724,
+    21.078
+   ],
+   "top_z": 2.785,
+   "end_zones": [
+    [
+     34.94,
+     20.283,
+     0.189,
+     -1.5708
+    ],
+    [
+     36.232,
+     16.372,
+     0.189,
+     1.5708
+    ]
+   ],
+   "notes": "4 flat floors; 16 grid pallets stacked 1 or 3 high (tops 0.189 / 0.364 m), 8 static PVC pipes on step edges; rolling gantry belay"
+  },
+  "PushPullDoor": {
+   "bbox": [
+    33.172,
+    35.725,
+    21.589,
+    24.142
+   ],
+   "top_z": 2.465,
+   "end_zones": [
+    [
+     35.049,
+     22.265,
+     0.115,
+     3.1416
+    ],
+    [
+     35.049,
+     23.465,
+     0.115,
+     3.1416
+    ]
+   ],
+   "notes": "2.4 x 2.4 m U-turn square, floor top 0.115 m; door wall on the west half (y 22.88-22.98), clear opening 0.889 x 2.019 m over a 0.05 m sill; leaf OPEN 90 deg north (DOOR_OPEN=True); enter/exit over the open south edge / north+east edges of the east squares; zones = the two 1.2 m east squares (push side south, pull side north)"
+  },
+  "StairsPalletClimb": {
+   "bbox": [
+    33.15,
+    36.881,
+    24.421,
+    28.293
+   ],
+   "top_z": 3.056,
+   "end_zones": [
+    [
+     36.17,
+     26.29,
+     0.0,
+     3.1416
+    ],
+    [
+     33.807,
+     26.33,
+     1.027,
+     0.0
+    ]
+   ],
+   "notes": "landing 1.22 x 2.45 m top 1.027; stairs descend east, tread tops [0.214, 0.417, 0.62, 0.824, 1.027] (run 0.165, 0.914 wide, open risers, 3 debris rails); pallet climb tiers [0.107, 0.411, 0.716] -> landing (pipes on each riser face); under-landing crouch tunnel open west+east, clearance 0.919 m (kept open as modelled, walls to the floor); the stair-bottom area is enclosed by the 0.914 m lane railing and is reached through that tunnel; zones: stair bottom (floor) and landing north half"
+  },
+  "Avoid": {
+   "bbox": [
+    24.843,
+    35.293,
+    24.034,
+    30.16
+   ],
+   "top_z": 0.624,
+   "end_zones": [
+    [
+     25.4445,
+     29.545,
+     0.1635,
+     0.0
+    ],
+    [
+     34.6915,
+     29.802,
+     0.1635,
+     3.1416
+    ]
+   ],
+   "notes": "19 pallets 1.2 x 1.0 m (7 slats, deck 0.1635 m) in a V path, 8 gates of 0.1 m posts 0.6235 m tall, 0.90 m apart; inside the maze rectangle dropped: pallet 17, pallet 18, gate 6 post 1, gate 7 post 0, gate 7 post 1; trimmed at its edge: pallet 14, pallet 15, pallet 16; zones: west end pallet (facing east) and the trimmed NE end pallet (facing west)"
+  },
+  "Maze": {
+   "bbox": [
+    24.68,
+    38.0912,
+    30.17,
+    35.046800000000005
+   ],
+   "top_z": 2.2,
+   "end_zones": [
+    [
+     23.18,
+     33.218,
+     0.0,
+     0.0
+    ]
+   ],
+   "notes": "seed 2; entrance 0 on the west side; layout in rrl2026_maze_s2.json"
+  }
+ },
+ "spawn_points": {
+  "ShiftyGravel": [
+   [
+    20.777,
+    3.215,
+    0.157,
+    0.0
+   ],
+   [
+    24.659,
+    1.951,
+    0.154,
+    -3.1416
+   ]
+  ],
+  "DiagonalKRails": [
+   [
+    26.564,
+    3.17,
+    0.203,
+    0.0
+   ],
+   [
+    30.446,
+    1.906,
+    0.198,
+    -3.1416
+   ]
+  ],
+  "HalfCubicStepfields": [
+   [
+    32.351,
+    3.125,
+    0.413,
+    0.0
+   ],
+   [
+    36.233,
+    1.861,
+    0.408,
+    -3.1416
+   ]
+  ],
+  "PitchRollRamps": [
+   [
+    34.968,
+    8.866,
+    0.266,
+    -1.5708
+   ],
+   [
+    36.232,
+    4.984,
+    0.261,
+    1.5708
+   ]
+  ],
+  "CenterInAlleys": [
+   [
+    35.011,
+    14.35,
+    0.101,
+    -1.5708
+   ],
+   [
+    36.169,
+    10.727,
+    0.542,
+    1.5708
+   ]
+  ],
+  "PalletsAndPipes": [
+   [
+    34.94,
+    20.283,
+    0.189,
+    -1.5708
+   ],
+   [
+    36.232,
+    16.372,
+    0.189,
+    1.5708
+   ]
+  ],
+  "PushPullDoor": [
+   [
+    35.049,
+    22.265,
+    0.115,
+    3.1416
+   ],
+   [
+    35.049,
+    23.465,
+    0.115,
+    3.1416
+   ]
+  ],
+  "StairsPalletClimb": [
+   [
+    36.17,
+    26.29,
+    0.0,
+    3.1416
+   ],
+   [
+    33.807,
+    26.33,
+    1.027,
+    0.0
+   ]
+  ],
+  "Avoid": [
+   [
+    25.4445,
+    29.545,
+    0.1635,
+    0.0
+   ],
+   [
+    34.6915,
+    29.802,
+    0.1635,
+    3.1416
+   ]
+  ],
+  "Maze": [
+   [
+    23.18,
+    33.218,
+    0.0,
+    0.0
+   ]
+  ]
+ },
+ "maze_origin_xy": [
+  24.68,
+  30.17
+ ],
+ "maze_layout_json": "rrl2026_maze_s2.json",
+ "door_open": true,
+ "tarp": false
+}

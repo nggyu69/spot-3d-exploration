@@ -192,11 +192,15 @@ python3 /root/nav2x_explore_report.py /root/nav2x_logs/<p>_metrics.jsonl --wgf /
 | `dune_world_small` | `isaac_sim/assets/dune_world_small.usd` | `isaac_sim/worlds/dune_world_small.py` | 14x10 m walled arena, flat west pad + one dune field (7 mounds, 0.10-0.36 m), 0.40 m walls. The fast-iteration world (~10-15 sim-min episodes). Ground truth `dune_small_ztrue.{npy,json}`. Report: `docs/reports/dune_world_small_report.md`. |
 | `dune_world` | `isaac_sim/assets/dune_world.usd` | `isaac_sim/worlds/dune_world.py` | 24x24 m, central plaza, dune field 0.10-0.35 m, max slope 15.8 deg. Ground truth `dune_ztrue.npy`. Report: `docs/reports/dune_world_report.md`. |
 | `ramp_world` | `isaac_sim/assets/ramp_world.usd` | `isaac_sim/worlds/ramp_world.py` | two-level ramp/stairs test stage (12 deg RampC). Launcher default world. `docs/reports/ramp_world_README.md`. |
+| `rrl2026_maze_s{1,2,3}` | `isaac_sim/assets/rrl2026_maze_s<seed>.usd` (+ `.json` ground truth) | `isaac_sim/worlds/rrl2026_maze.py` | RoboCup Rescue 2026 "Search & Map" maze: 11x4 grid of 1.2192 m cells (13.4x4.9 m) with an irregular outline, 2.2 m OSB walls (<= 50 panels = the league's 25 L walls), 2 rooms with "+" step-over boards, 10 cells with 10 cm diagonal boards, 10 split-cylinder fiducials (1 m / 2 m), 2 entrances, 2.5 cm floor tiles, 2.5 m apron inside a 2.6 m courtyard wall. Spawns west of entrance 0 facing +x (`SpawnMarker`, yaw 0). The official 2026 wall layout is unpublished, so layouts are seeded; `--tarp` adds the blackout roof at 2.2 m. The JSON holds walls, entrances, fiducial positions and the spawn pose (the rules score maps in a start-pose frame). |
+| `rrl2026_course_m{1,2,3}` | `isaac_sim/assets/rrl2026_course_m<seed>.usd` (+ `.json`) | `isaac_sim/worlds/rrl2026_course.py` (composes `rrl2026_lanes.py`, `rrl2026_access.py`, `rrl2026_maze.py`, shared `rrl_common.py`) | Full RoboCup Rescue 2026 arena in the hall frame (origin hall SW corner, 39.1x36.1 m, 3.2 m hall wall), rebuilt from the league's SketchUp model: six terrain lanes (shifty gravel as static rough relief, diagonal K-rails, half-cubic stepfields, 15 deg pitch/roll ramps with static slip disks, center in alleys, pallets & pipes) with 15 deg opposing tilted floors, 90 cm railings, pinch points, negotiate bars and belay gantries as modelled; push/pull door (leaf fixed open, `DOOR_OPEN` in `rrl2026_access.py`); stairs (5 x 0.203 m) + 0.30 m pallet climb to a 1.027 m landing with a drive-through crouch space; avoid path (19 slatted pallets, gates 0.906 m); maze seed `m<seed>` at its hall position (Avoid parts inside the maze rectangle dropped). Team tables/people omitted. Spawn on open floor (29, 12) facing +x; every lane end zone is in the JSON `spawn_points` for `SPOT_SPAWN_XYZ`/`SPOT_SPAWN_YAW`. Ground truth: `tools/rrl_ground_truth.py`. |
 
 The generators are deterministic. They were run with the Isaac Sim 5.1 container's python
 (`./python.sh /isaac-sim/<generator>.py`, which writes the USD next to the script); they have not
 been re-run under 6.1. Without `pxr`, `python3 <generator>.py --report` (dune worlds) or
-`--print-plan` prints the geometry/layout only.
+`--print-plan` prints the geometry/layout only. `rrl2026_maze.py` is newer: it runs with any
+`pxr` (host `usd-core` works) and writes straight into `isaac_sim/assets/`
+(`--seeds N ...`, `--preview DIR` for top-down PNGs); its stages were load-tested in 6.1.
 
 ## 8. Tests and analysis tools
 
@@ -211,3 +215,10 @@ against the world ground truth; `digest.py`, `compare_runs.py`, `analyze_ab.py`,
 `crest_map_defect.py` read archived episode logs from `$EPISODE_ARCHIVE/<prefix>/`;
 `nav2x_goal_place_probe.py`, `nav2x_cand_place_probe.py`, `nav2x_footprint_watch.py` are
 subscribe-only live probes). Each has a usage header.
+
+`tools/rrl_ground_truth.py <world>.usd` samples every collider of an authored world and writes
+ground truth into `isaac_sim/assets/ground_truth/`: an ASCII PLY reference cloud (the format the
+2026 rules score maps against; `--start-frame spawn|x,y,yaw` puts it in the rules' start-pose
+frame, `--crop` + `--tag` cut e.g. the maze out of the course), a top-down height map `.npy`
+(geometry above `--z-cap` 1.5 m ignored), a ROS map_server occupancy `.pgm/.yaml` (occupied where
+the 3x3 height range exceeds `--step` 0.20 m) and a preview PNG. Course ~17 s, maze ~3 s.
