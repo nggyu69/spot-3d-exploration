@@ -30,13 +30,13 @@ Build the ROS 2 Humble stack image and start it (host networking, GPU, X access)
 commands in `docker/README.md` §2-§4 (`docker/compose.yaml`, sim service `stack`). §4 there is
 this same run order written as `docker compose` commands.
 
-> The Dockerfile was written and statically checked against the original environment but has
-> never been built (the authors' machine lacked disk space). Expect small fixes on first build.
+> The image was built and completed one episode with this run order on 2026-12-22 (see
+> [Expected results](#5-expected-results)).
 
 Inside the container every stack file lives flat in `/root/` (the image copies `stack/*/`,
 `real_robot/stack/` and `tools/` there). The commands below are written as they ran during
-development, in a container named `spot_container` (`docker exec spot_container <cmd>`). The
-compose services have no fixed container name; use
+development, in a container named `spot_container` (`docker exec spot_container <cmd>`). With the
+stack image, use `docker exec 3d-exploration-stack <cmd>` or
 `docker compose -f docker/compose.yaml exec stack <cmd>` instead. The launchers source ROS
 themselves; for ad-hoc `ros2` commands in a non-interactive shell first run
 `source /opt/ros/humble/setup.bash; export ROS_DOMAIN_ID=0 FASTRTPS_DEFAULT_PROFILES_FILE=/root/fastdds_udp_only.xml`.
@@ -122,7 +122,8 @@ PREFIX=<p> VALIDATE=1 RUN_CAP_MIN=90 EXPLORER_PY=/root/nvblox_explorer_latchfix.
 
 `/root/nav2x_logs/<p>.explorer.log` must show `LATCHFIX VARIANT`. `RUN_CAP_MIN=90` arms a
 wall-clock watchdog that stops the explorer layer after 90 wall minutes. The episode is done when
-the explorer log prints `EXPLORATION COMPLETE`.
+the explorer log prints `EXPLORATION COMPLETE`. `EXPLORER_PY=/root/nvblox_explorer_gf.py` runs the
+ground-frontier variant instead.
 
 Publisher audit (udp_only profile): exactly 1 publisher on `/cmd_vel`, `/map`, `/scan`, `/odom`;
 2 on `/way_point` (explore_gate + click_goal). `ros2 topic info -v <topic>` shows them.
@@ -146,8 +147,8 @@ called`, `ExternalShutdownException`) are normal.
 
 ## 5. Expected results
 
-`expsmall4v6`, the only 6.1 episode, n=1 (`docs/reports/expsmall4v6_vs_expsmall3.txt`; the 5.1
-reference `expsmall3` ran the same stack config):
+`expsmall4v6`, the 6.1 reference episode, n=1 (`docs/reports/expsmall4v6_vs_expsmall3.txt`; the
+5.1 reference `expsmall3` ran the same stack config):
 
 | metric | expsmall4v6 (Isaac 6.1) | expsmall3 (Isaac 5.1) |
 |---|---|---|
@@ -165,6 +166,19 @@ reference `expsmall3` ran the same stack config):
 The 5.6% lower support count on 6.1 is in the dune core the explorer never sent goals to (path
 variance, one run each). Real-time factor was ~0.58 on 6.1 (`/clock` 37-38 Hz), so 870 sim-s is
 roughly 25 wall minutes.
+
+Two headless 6.1 episodes on 2026-12-22 compared the stack image with the original container
+(same config, one run each). Both reached `EXPLORATION COMPLETE`, with more aborts than
+`expsmall4v6`:
+
+| metric | stack image | original container |
+|---|---|---|
+| goals accepted / arrived / abort / failed | 35 / 24 / 27 / 3 | 46 / 33 / 19 / 3 |
+| stall escapes | 3 | 3 |
+| `wgf_validate` | 356/356, 0 fail | 535/535, 0 fail |
+| support cells at end | 13,460 | 13,719 |
+| path length (m) | 66.5 | 108.1 |
+| episode end (sim-s / wall-s) | 838 / 1666 | 783 / 3067 |
 
 Summarise an episode afterwards (offline, no ROS):
 

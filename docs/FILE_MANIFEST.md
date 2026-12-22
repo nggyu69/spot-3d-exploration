@@ -132,6 +132,7 @@ New files written for the repo: `stack/tests/run_tests.sh`, `real_robot/spot_ros
 | `stack/explorer/nav2x_explore_report.py` | 5,273 | `3bf128fe334801dd5c3bb0e4cb15c510` | spot_container:/root/ | identical |
 | `stack/explorer/nav2x_explore_stop.sh` | 3,329 | `295e8eaf1fdd343ac81254b79a15c7e8` | spot_container:/root/ | identical |
 | `stack/explorer/nvblox_explorer.py` | 94,689 | `d0fa3efd28940a37ae8344a7e0cdfcd2` | spot_container:/root/ | identical |
+| `stack/explorer/nvblox_explorer_gf.py` | 118,920 | `ec525430e75305f5d3b004a033d4ac14` | spot_container:/root/ | identical |
 | `stack/explorer/nvblox_explorer_latchfix.py` | 95,113 | `52e075ea053620eb9af9b2b625148bc6` | spot_container:/root/ | identical |
 | `stack/explorer/wgf_validate.py` | 25,941 | `db4135c946bce887ba44de4c7fcc29bc` | spot_container:/root/ | identical |
 | `stack/mapper/nvblox_live.py` | 88,230 | `f1e072896b0d151586c2d3540ed96c7b` | spot_container:/root/ | identical |

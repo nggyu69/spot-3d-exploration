@@ -1,11 +1,10 @@
 # Docker packaging
 
-> **Status: written and statically checked against the original environment on 2026-10-16.
-> Never built. Expect to fix small issues on first build.**
+> **Status: built with the default settings and run end to end in simulation on 2026-12-22.**
 >
-> Nothing in this folder has been built or run. Every file was checked line by line against the
-> container the thesis results came from (`spot_container`) and against the repo's own launchers,
-> read-only. What was checked, and what could not be, is listed at the end.
+> The simulator was started with `isaac_sim/run_isaac_stack_v6.sh`; the compose `isaac` service
+> has not been run. The real-robot side was only checked to start, without a robot. What was
+> checked, and what could not be, is listed at the end.
 
 | file | what it is |
 |---|---|
@@ -30,9 +29,9 @@ The Isaac Sim side needs no build: it is the public image `nvcr.io/nvidia/isaac-
 | X display | An X server for the Isaac GUI and RViz. Export `DISPLAY` before `docker compose up` (default `:1`). `/tmp/.X11-unix` is bind-mounted; if windows do not open, `xhost +local:`. Headless sim: `SPOT_HEADLESS=1`. |
 | Network | The build downloads from Docker Hub, packages.ros.org, NVIDIA's CUDA apt repo, PyPI, download.pytorch.org, GitHub (nvblox, spot_ros2, Boston Dynamics releases, nvblox's cmake dependencies) and gitlab.com (Eigen). The first sim launch downloads the stock Spot model from NVIDIA's public asset server. |
 
-### Disk (estimate, not measured)
+### Disk
 
-The image has never been built, so these are estimates from the installed sizes of the same
+The final image is measured; the parts are estimates from the installed sizes of the same
 packages in `spot_container` (`du`, `dpkg-query`):
 
 | part | approx. size |
@@ -42,7 +41,7 @@ packages in `spot_container` (`du`, `dpkg-query`):
 | ROS/apt runtime layer (RViz, Nav2 controller, RTAB-Map, velodyne, Spot driver build deps) | 2.3 - 2.6 GB |
 | Spot driver (bosdyn messages + C++ SDK + workspace + pip packages) | 0.7 GB |
 | nvblox_torch (4 GPU architectures) + CUDA runtime/NPP libraries | 0.2 GB |
-| **final image `spot-3d-exploration/stack:latest`** | **about 13 GB** |
+| **final image `spot-3d-exploration/stack:latest`** | **13.3 GB** |
 | build cache of the `nvblox-build` stage (CUDA 12.8 compiler + dev libraries ~6 GB, build tree ~1 GB) | about 7 GB, reclaimable |
 | `nvcr.io/nvidia/isaac-sim:6.1.0` (pulled on first `up`) | 21 GB |
 
@@ -81,12 +80,10 @@ chmod 777 $C/cache/* $C/logs logs/isaac
 
 This follows `docs/SIM.md` (validated episode `expsmall4v6`). The docs write stack commands as
 `docker exec spot_container ...`; with compose that is `docker compose -f docker/compose.yaml exec
-stack ...` (or `exec stack-real ...` for the robot). The compose services deliberately have **no
-`container_name`**: a fixed `spot_container` would clash with an existing container of that name,
-and `stack` / `stack-real` share one image. Compose names them `spot-3d-exploration-stack-1` and
-`spot-3d-exploration-stack-real-1`, so plain `docker exec spot-3d-exploration-stack-1 ...` also
-works. Pick a fresh episode prefix per run (`ep1` below); logs land in `logs/stack/nav2x_logs/`
-on the host.
+stack ...` (or `exec stack-real ...` for the robot). The `stack` container is named
+`3d-exploration-stack`, so plain `docker exec 3d-exploration-stack ...` also works; `stack-real`
+keeps the compose default, `spot-3d-exploration-stack-real-1`. Pick a fresh episode prefix per
+run (`ep1` below); logs land in `logs/stack/nav2x_logs/` on the host.
 
 ```bash
 export DISPLAY=:1                      # your X display
@@ -256,25 +253,29 @@ $DC --profile real down
   parses and resolves every path. The `isaac` service mirrors `run_isaac_stack_v6.sh`
   (image, user, mounts, environment, entrypoint).
 
-## 8. Assumptions not verified (check these on the first build)
+## 8. First build and run (2026-12-22)
 
-1. **The bosdyn_msgs `.run` is a makeself archive** that unpacks with `--noexec --target` and
-   contains the `.deb` files (upstream runs it with `--nox11`, a makeself flag). The Dockerfile
-   fails loudly if no `.deb` is found. Its rosdep file is written by the Dockerfile from the
-   copy in `spot_container`.
-2. **Multi-architecture nvblox build.** The validated build targeted `sm_120` only; 4
-   architectures have not been compiled. If it fails or runs out of memory, build with
-   `NVBLOX_CUDA_ARCHS=<yours>` and fewer `BUILD_JOBS`.
-3. **No GPU during the build.** The cmake configure is expected to work without one
-   (architectures are given explicitly; CUDA stubs provide `libcuda.so`), but the validated
-   build ran in a container that had a GPU.
-4. **cv2 in the Spot driver** comes from apt `python3-opencv` 4.5.4 here; the validated container
-   imported pip `opencv-python` 4.11.0.86.
-5. **Newer ROS patch builds.** apt installs the current Humble packages (2026-04 builds); the
-   validated container had 2026-02 builds of the same versions.
-6. **Real-robot FastDDS with `ipc: host`** reproduces the validated shared `/dev/shm`; never run
-   with Docker's default 64 MB `/dev/shm` (the large-message profile asks for a 128 MB segment).
-7. **Image size** in section 1 is an estimate from installed package sizes, not a measured build.
-8. **Upstream downloads still exist**: the pinned GitHub commits and releases, the PyPI/PyTorch
-   wheels, nvblox's FetchContent tarballs (gflags, glog, sqlite, stdgpu, Eigen on gitlab.com).
-9. **The real-robot path has not run since July 2026** on any setup (see docs/REAL_ROBOT.md).
+Built with the defaults (4 GPU architectures, `BUILD_JOBS=4`) and tested on an RTX 5070 Ti:
+
+* All 8 offline test suites pass, and nvblox builds a mesh on the GPU.
+* One headless `dune_world_small` episode reached `EXPLORATION COMPLETE`; the numbers, next to
+  the same episode in `spot_container`, are in `docs/SIM.md` §5.
+* The Spot driver starts and retries the robot connection. The mapping launch starts RTAB-Map, the
+  Velodyne nodes and RViz, then waits for the robot's TF, so the mapper itself was not reached.
+
+Still not verified:
+
+1. **Other GPU generations.** nvblox compiles for Turing, Ampere, Ada and Blackwell but has only
+   run on Blackwell. If the build runs out of memory, set `NVBLOX_CUDA_ARCHS=<yours>` and lower
+   `BUILD_JOBS`.
+2. **cv2 in the Spot driver** comes from apt `python3-opencv` 4.5.4 here; the validated container
+   imported pip `opencv-python` 4.11.0.86. The driver imports, but has not processed images.
+3. **Real-robot FastDDS with `ipc: host`** is meant to reproduce the validated shared `/dev/shm`;
+   it has not carried robot data. Docker's default 64 MB `/dev/shm` is too small for the 128 MB
+   segment.
+4. **The real-robot path has not run on hardware since July 2026** on any setup (see
+   docs/REAL_ROBOT.md).
+
+apt packages are not pinned, so later builds install newer ROS patch releases. The build also
+needs the pinned GitHub commits and releases, the PyPI/PyTorch wheels and nvblox's FetchContent
+tarballs (gflags, glog, sqlite, stdgpu, Eigen on gitlab.com) to stay available.

@@ -1,7 +1,7 @@
 # spot-3d-exploration -- Isaac Sim 6.1 + ROS 2 Humble stack, and the real-Spot variant.
 #
-# STATUS: written and statically checked against the original environment on 2026-10-16.
-# Never built or run. Expect to fix small issues on first use. See docker/README.md.
+# STATUS: `stack` built and run in simulation on 2026-12-22; `stack-real` only checked to start,
+# without a robot; `isaac` not run (isaac_sim/run_isaac_stack_v6.sh was). See docker/README.md.
 #
 # All paths are relative to this file (docker/), so ../ is the repo root. Run from the repo root:
 #   docker compose -f docker/compose.yaml build stack
@@ -119,6 +119,7 @@ services:
         BUILD_JOBS: ${BUILD_JOBS:-4}
         NVBLOX_CUDA_ARCHS: ${NVBLOX_CUDA_ARCHS:-75;86;89;120}
     image: spot-3d-exploration/stack:latest
+    container_name: 3d-exploration-stack
     network_mode: host
     init: true
     environment:

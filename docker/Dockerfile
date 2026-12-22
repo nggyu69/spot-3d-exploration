@@ -4,8 +4,7 @@
 # real-Spot path. Rebuilds only what the current pipelines use, from public images and
 # upstream sources at recorded commits.
 #
-# STATUS: written and statically checked against the original environment on 2026-10-16.
-# Never built. Expect to fix small issues on the first build.
+# STATUS: built and run in simulation on 2026-12-22 (docker/README.md section 8).
 #
 # Build from the REPO ROOT (the build context must contain stack/, real_robot/, tools/):
 #   docker compose -f docker/compose.yaml build stack
@@ -54,8 +53,8 @@
 #    not used by the shipped pipelines and are not installed.
 #  * Credentials: spot_ros2 (python and C++) reads SPOT_IP / BOSDYN_CLIENT_USERNAME /
 #    BOSDYN_CLIENT_PASSWORD from the environment before falling back to parameters.
-#  NOT verifiable without building: the bosdyn_msgs .run layout, the multi-arch nvblox build
-#  (the validated one was sm_120 only), FetchContent downloads.
+#  * spot_ros2_control and its two dependencies are left out (only used with controllable:=true).
+#    colcon needs --packages-ignore for that: with --packages-skip it still expects them installed.
 
 ARG ROS_BASE=ros:humble-ros-base-jammy
 # Parallel compile jobs. nvcc with 4 GPU targets needs ~2-3 GB RAM per job; raise it only on a
@@ -239,7 +238,7 @@ RUN mkdir -p /tmp/bd && cd /tmp/bd \
  && . /opt/ros/humble/setup.sh \
  && MAKEFLAGS="-j${BUILD_JOBS}" colcon build --event-handlers console_cohesion- \
       --parallel-workers 2 --packages-up-to spot_driver \
-      --packages-skip spot_ros2_control spot_hardware_interface spot_controllers \
+      --packages-ignore spot_ros2_control spot_hardware_interface spot_controllers \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
  && rm -rf build log /root/.ros/rosdep /tmp/bd /tmp/spot_ros2_local /tmp/requirements-spot-driver.txt \
       /opt/spot-cpp-sdk/lib/*_static.a \
@@ -253,6 +252,7 @@ COPY real_robot/ros_ws/src/ /root/spot_ws/src/
 RUN cd /root/spot_ws && . /opt/ros/humble/setup.sh && . install/setup.sh \
  && colcon build --event-handlers console_cohesion- \
       --packages-select spot_navigation spot_mapping \
+      --packages-ignore spot_ros2_control spot_hardware_interface spot_controllers \
       --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
  && test -f install/spot_navigation/share/spot_navigation/launch/velodyne_bridge_composed.launch.py \
  && rm -rf build log

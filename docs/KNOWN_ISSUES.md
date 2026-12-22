@@ -89,10 +89,13 @@ Section numbers refer to `docs/reports/isaac_stack_integration_plan.md` unless n
 * **Stale CDI spec after driver/kernel updates** -> `CUDA error 999` in containers while
   `nvidia-smi` works. Fix: `sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml`, restart
   the containers.
-* **The stack Dockerfile has never been built.** It was written and statically checked against
-  the original environment, but the authors' machine lacked disk space for a build. Expect small
-  fixes on first build (`docker/README.md`). Every validated run used the original hand-built
-  container (`nggyu69/spot_image:cuvslam-wip` plus a writable layer).
+* **The thesis runs did not use the stack image.** They used the original hand-built container
+  (`nggyu69/spot_image:cuvslam-wip` plus a writable layer). The image has completed one
+  simulation episode (2026-12-22); its real-robot side has never run against a robot
+  (`docker/README.md`).
+* **Aborted goals in `dune_world_small`.** On 2026-12-22 the image and the original container
+  both completed the episode, but with 27 and 19 `FollowPath` aborts (`Optimizer fail to compute
+  path`) and 3 failed goals each; `expsmall4v6` had none. Cause not investigated.
 * **nvblox is compiled for specific GPU architectures.** The development machine's original build
   targeted only `sm_120` (Blackwell). Check that the image build's CUDA architecture list includes
   your GPU (`docker/`).

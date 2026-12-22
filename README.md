@@ -74,10 +74,10 @@ isaac_sim/run_isaac_stack_v6.sh stop
 
 Step-by-step with the log lines to check, RViz, and expected results: `docs/SIM.md`.
 
-> **Stack image status:** the Dockerfile was written and statically checked against the original
-> environment but has never been built (the authors' machine lacked disk space). Expect small
-> fixes on first build. Commands: `docker/README.md`. The validated runs used the original
-> hand-built container, whose contents the Dockerfile reproduces.
+> **Stack image status:** built and run end to end in simulation on 2026-12-22 (one
+> `dune_world_small` episode to `EXPLORATION COMPLETE`). Its real-robot side was only checked to
+> start, without a robot. Commands and details: `docker/README.md`. The thesis runs used the
+> original hand-built container.
 
 ## Quick start: real robot
 

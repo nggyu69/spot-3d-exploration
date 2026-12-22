@@ -84,7 +84,7 @@ before starting, because duplicate publishers were the dominant failure on hardw
 | `isaac_sim/` | host + Isaac container | 6.1 driver, vendored 5.1 policy wrapper, launcher, world generators, `assets/` |
 | `stack/mapper/` | stack container `/root/` | nvblox mapper (v2 + protected v1), its launchers |
 | `stack/nav/` | stack container `/root/` | sim nav chain launcher/stop, MPPI yaml, every nav node |
-| `stack/explorer/` | stack container `/root/` | explorer (protected original + latchfix variant), gate, validator, metrics |
+| `stack/explorer/` | stack container `/root/` | explorer (protected original + latchfix and ground-frontier variants), gate, validator, metrics |
 | `stack/config/` | stack container `/root/` | FastDDS profiles, RViz configs |
 | `stack/tests/` | any python with numpy + scipy + torch | offline unit + AST suites, `run_tests.sh` |
 | `real_robot/stack/` | stack container `/root/` | real-robot mapping/nav/explorer launchers and nodes |

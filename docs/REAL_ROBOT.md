@@ -30,13 +30,13 @@ over `spot_ros_config.yaml`, whose credential lines were removed for this repo. 
 compose service (`stack-real` in `docker/compose.yaml`) reads `.env` through `env_file`;
 `docker/README.md` §5 has this run order written as `docker compose` commands. The commands
 below use `$SPOT_IP` and are written as they ran during development, in a container named
-`spot_container`; the compose services have no fixed container name, so use
+`spot_container`. With compose, use
 `docker compose -f docker/compose.yaml exec stack-real <cmd>` instead of
 `docker exec spot_container <cmd>`. `stack-real` keeps the launchers' shared-memory FastDDS
 profile (`fastdds_largemsg.xml`), since every real-robot participant runs in that one container.
 
-> The Dockerfile was written and statically checked against the original environment but has
-> never been built (the authors' machine lacked disk space). Expect small fixes on first build.
+> The image was built on 2026-12-22, but never run against a robot. Without one, the Spot driver
+> starts and retries the connection, and the mapping launch starts and waits for the robot's TF.
 
 ## Topology
 
@@ -191,8 +191,7 @@ docker exec spot_container bash -c "ps aux | grep -E 'nvblox|rtabmap|velodyne|co
   `37f99d22cf1ed5ae54b2ab6774d5b4015ffb9b5e` (submodules `ros_utilities` `dc8762c6`,
   `spot_description` `079c78d8`, `spot_wrapper` `c5d505c3`) plus
   `real_robot/spot_ros2/spot_ros2_local.patch` (logs rejected velocity commands; RViz template)
-  and `real_robot/spot_ros2/spot_ros_config.yaml`. The stack image applies these (`docker/`;
-  never built, see above).
+  and `real_robot/spot_ros2/spot_ros_config.yaml`. The stack image applies these (`docker/`).
 * `real_robot/ros_ws/src/spot_navigation`: provides `velodyne_bridge_composed.launch.py` and the
   FastDDS large-message profile the mapping launch needs. `spot_mapping` is only used by the
   `slam` odom branch. `spot_navigation` declares an `explore_lite` exec dependency
